@@ -1,4 +1,4 @@
-<section id="patient-booking" class="mt-6 grid max-w-2xl gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900" aria-labelledby="page-title" hidden>
+<section id="patient-booking" class="workspace-panel mt-6 grid max-w-2xl gap-4" aria-labelledby="page-title" hidden>
     <div class="grid gap-1" data-booking-context hidden>
         <h2 class="break-words text-xl font-semibold tracking-tight" data-booking-clinic></h2>
         <p class="break-words text-sm text-slate-600 dark:text-slate-300" data-booking-branch></p>

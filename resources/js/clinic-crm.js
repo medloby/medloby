@@ -9,13 +9,15 @@ import { mountClinicLedger } from './clinic-ledger';
 import { mountClinicManagement } from './clinic-management';
 import { mountClinicInventory } from './clinic-inventory';
 
+const metricNumber = new Intl.NumberFormat('tr-TR');
 const metricLabels = {
+    today_appointments: 'Bugünkü randevular',
+    open_tasks: 'Açık görev',
+    pending_follow_ups: 'Bekleyen takip',
     total_leads: 'Toplam hasta adayı',
     new_leads: 'Yeni hasta adayı',
     converted_leads: 'Başarılı aday',
     lost_leads: 'Sonuçsuz aday',
-    open_tasks: 'Açık görev',
-    pending_follow_ups: 'Bekleyen takip',
 };
 
 export function mountClinicCrm(section, api, { openConversation, ...appointmentDialogs }) {
@@ -33,6 +35,63 @@ export function mountClinicCrm(section, api, { openConversation, ...appointmentD
     const stageForm = find('stage-form');
     const stageFields = stageForm.querySelector('fieldset');
     const stageStatus = find('stage-status');
+    const views = new Map(Array.from(section.querySelectorAll('[data-crm-view]'), (view) => [
+        view.dataset.crmView, { panel: view, modules: Array.from(view.children) },
+    ]));
+    const viewLinks = section.querySelectorAll('[data-crm-view-link]');
+    let requestedView = 'overview';
+    let previousBusiness = null;
+
+    function syncViews(openPanel = false) {
+        const available = (name) => name === 'overview' || views.get(name).modules.some((node) => !node.hidden);
+        const activeView = available(requestedView) ? requestedView : 'overview';
+        for (const [name, { panel, modules }] of views) {
+            const active = name === activeView;
+            const changed = panel.hidden === active;
+            panel.hidden = !active;
+            if (active && (openPanel || changed)) {
+                const primary = modules.find((node) => !node.hidden);
+                if (primary instanceof HTMLDetailsElement) {
+                    primary.open = true;
+                }
+            }
+        }
+        for (const link of viewLinks) {
+            const name = link.dataset.crmViewLink;
+            link.hidden = !available(name);
+            if (name === activeView) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        }
+    }
+
+    function showView(name) {
+        requestedView = name;
+        syncViews(true);
+    }
+
+    // Panels already expose authorization and readiness through their own hidden state.
+    const availability = new MutationObserver(() => syncViews());
+    for (const { modules } of views.values()) {
+        for (const node of modules) {
+            availability.observe(node, { attributes: true, attributeFilter: ['hidden'] });
+        }
+    }
+    for (const link of viewLinks) {
+        link.addEventListener('click', () => {
+            const name = link.dataset.crmViewLink;
+            showView(name);
+            const panel = views.get(name).panel;
+            const heading = panel.querySelector('summary, h3');
+            if (heading && heading.getClientRects().length) {
+                heading.tabIndex = -1;
+                heading.focus();
+            }
+        });
+    }
+
     const operations = mountClinicOperations(find('operations'), api);
     const branchManagement = mountClinicBranchManagement(find('branch-management'), api, (saved) => {
         businessLoad = loadBusiness(saved.status === 'active' ? String(saved.id) : branch.value);
@@ -42,23 +101,35 @@ export function mountClinicCrm(section, api, { openConversation, ...appointmentD
     const management = mountClinicManagement(find('management'), api, {
         async openAppointment(visit) {
             if (await selectRecordBranch(visit)) {
+                showView('calendar');
                 await calendar.openAppointment(visit, { showCard: true });
             }
         },
-        openOverdue: (record) => openManagementPanel(record, ledger.openOverdue),
-        openLowStock: (record) => openManagementPanel(record, inventory.openLowStock),
+        openOverdue: (record) => openManagementPanel(record, 'finance', ledger.openOverdue),
+        openLowStock: (record) => openManagementPanel(record, 'inventory', inventory.openLowStock),
     });
     const ledger = mountClinicLedger(find('ledger'), api, management.refresh);
     const inventory = mountClinicInventory(find('inventory'), api, management.refresh);
     const calendar = mountClinicCalendar(find('calendar'), api, {
-        ...appointmentDialogs, openLead: (id) => leads.openLead(id),
+        ...appointmentDialogs,
+        openLead(id) {
+            showView('leads');
+            return leads.openLead(id);
+        },
     });
     const leads = mountCrmLeads(find('leads'), {
         api, onChanged: refreshDashboard,
         openConversation: (item, leadId) => openConversation(item, {
             business_id: businessId, branch_id: branch.value, crm_lead_id: leadId,
         }),
-        openAppointment: calendar.openAppointment, bookForPatient: calendar.bookForPatient,
+        openAppointment(...args) {
+            showView('calendar');
+            return calendar.openAppointment(...args);
+        },
+        bookForPatient(...args) {
+            showView('calendar');
+            return calendar.bookForPatient(...args);
+        },
     });
     const profile = mountClinicProfile(find('profile'), api, (saved) => {
         title.textContent = saved.clinic.name;
@@ -127,7 +198,7 @@ export function mountClinicCrm(section, api, { openConversation, ...appointmentD
         metrics.replaceChildren(...Object.entries(metricLabels).map(([key, label]) => {
             const metric = find('metric').content.firstElementChild.cloneNode(true);
             metric.querySelector('dt').textContent = label;
-            metric.querySelector('dd').textContent = dashboard.summary[key];
+            metric.querySelector('dd').textContent = metricNumber.format(dashboard.summary[key]);
             return metric;
         }));
 
@@ -270,14 +341,19 @@ export function mountClinicCrm(section, api, { openConversation, ...appointmentD
         return true;
     }
 
-    async function openManagementPanel(record, open) {
+    async function openManagementPanel(record, view, open) {
         if (!await selectRecordBranch(record)) {
             management.refresh();
             return;
         }
         const loading = branchLoad;
         await loading;
-        if (loading === branchLoad && String(record.business_id) === businessId && String(record.branch_id) === branch.value && !open()) {
+        if (loading !== branchLoad || String(record.business_id) !== businessId || String(record.branch_id) !== branch.value) {
+            return;
+        }
+        if (open()) {
+            showView(view);
+        } else {
             showStatus('Bu şubedeki kaydı açma yetkinizi kontrol edin.');
             management.refresh();
         }
@@ -286,11 +362,13 @@ export function mountClinicCrm(section, api, { openConversation, ...appointmentD
     return {
         async openLead(record, options) {
             if (await selectRecordBranch(record)) {
+                showView('leads');
                 await leads.openLead(record.crm_lead_id, options);
             }
         },
         async openAppointment(appointment) {
             if (await selectRecordBranch(appointment)) {
+                showView('calendar');
                 await calendar.openAppointment(appointment, { showCard: true });
             }
         },
@@ -304,6 +382,10 @@ export function mountClinicCrm(section, api, { openConversation, ...appointmentD
             management.setBusiness(null);
 
             if (id) {
+                if (previousBusiness !== id) {
+                    previousBusiness = id;
+                    showView('overview');
+                }
                 businessLoad = loadBusiness();
             } else {
                 request++;

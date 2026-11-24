@@ -1,0 +1,251 @@
+@layer components {
+    .medloby-workspace {
+        min-height: 100vh;
+        color: var(--medloby-ink);
+        background: var(--medloby-workspace);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .workspace-topbar {
+        background: #173a31;
+        color: #f1f7f2;
+        border-bottom: 1px solid #315c50;
+    }
+
+    .workspace-topbar .medloby-brand,
+    .admin-sidebar .medloby-brand {
+        --medloby-brand-mark: #10382f;
+        color: #f1f7f2;
+    }
+
+    .workspace-topbar .medloby-brand svg,
+    .admin-sidebar .medloby-brand svg {
+        color: #b5decd;
+    }
+
+    .workspace-menu,
+    .workspace-nav,
+    .workspace-account {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.32rem;
+        min-width: 0;
+    }
+
+    .workspace-menu {
+        flex: 1;
+        justify-content: space-between;
+        gap: 0.45rem 0.8rem;
+    }
+
+    .workspace-nav a,
+    .workspace-account button,
+    .workspace-account a,
+    .workspace-mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: 2.75rem;
+        border-radius: 0.42rem;
+        padding: 0.35rem 0.63rem;
+        font-size: 0.875rem;
+    }
+
+    .workspace-topbar :is(a, button)[aria-current="page"],
+    .workspace-topbar :is(a, button):hover {
+        background: #315e51;
+    }
+
+    .workspace-mobile-toggle {
+        display: none;
+        border: 1px solid #85ab9d;
+        font-weight: 625;
+    }
+
+    .workspace-account button,
+    .workspace-account a {
+        border: 1px solid #68877b;
+    }
+
+    .workspace-account > span {
+        max-width: 16rem;
+        margin-inline: 0.3rem;
+        color: #dbe9df;
+        font-size: 0.82rem;
+        overflow-wrap: anywhere;
+    }
+
+    .workspace-heading {
+        font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+        font-weight: 660;
+        line-height: 1.1;
+        letter-spacing: -0.045em;
+        overflow-wrap: anywhere;
+    }
+
+    .workspace-panel {
+        min-width: 0;
+        border: 1px solid var(--medloby-line);
+        border-radius: var(--medloby-radius);
+        background: var(--medloby-surface);
+        padding: clamp(1rem, 2.4vw, 1.55rem);
+    }
+
+    .workspace-card,
+    [data-crm-view] > :is(details, section, div):not([data-crm-summary]) {
+        border-color: var(--medloby-line);
+        border-radius: var(--medloby-radius);
+        background: var(--medloby-surface);
+    }
+
+    :is(.workspace-panel, .medloby-workspace) details:not([data-mobile-navigation]) > summary:not(.offer-button) {
+        min-height: 2.25rem;
+        padding-block: 0.3rem;
+        outline-offset: 2px;
+    }
+
+    .crm-layout {
+        display: grid;
+        grid-template-columns: minmax(10.5rem, 13rem) minmax(0, 1fr);
+        align-items: start;
+        gap: clamp(1rem, 3vw, 2rem);
+    }
+
+    .crm-navigation {
+        display: grid;
+        align-content: start;
+        gap: 0.3rem;
+        padding: 0.55rem;
+        border: 1px solid var(--medloby-line);
+        border-radius: var(--medloby-radius);
+        background: var(--medloby-surface);
+    }
+
+    .crm-navigation :is(button, a),
+    .admin-navigation :is(a, button) {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 2.75rem;
+        padding: 0.52rem 0.68rem;
+        border-radius: 0.42rem;
+        text-align: start;
+        font-size: 0.875rem;
+        font-weight: 575;
+    }
+
+    .crm-navigation :is(button, a):hover,
+    .crm-navigation button[aria-current="page"] {
+        background: var(--medloby-quiet);
+    }
+
+    .crm-navigation button[aria-current="page"] {
+        color: var(--medloby-accent-text);
+        box-shadow: inset 3px 0 var(--medloby-accent-text);
+    }
+
+    .crm-metric {
+        padding: 0.95rem 1rem;
+        border-block-start: 3px solid var(--medloby-accent-text);
+    }
+
+    .admin-sidebar {
+        background: #172b27;
+        color: #eef5f0;
+    }
+
+    .admin-navigation {
+        display: grid;
+        gap: 0.18rem;
+    }
+
+    .admin-navigation-title {
+        margin: 0.85rem 0.68rem 0.25rem;
+        color: #b1cac0;
+        font-size: 0.75rem;
+        font-weight: 650;
+    }
+
+    .admin-navigation :is(a, button):hover,
+    .admin-navigation a[aria-current="page"],
+    .admin-navigation button[aria-current="true"] {
+        background: #31594d;
+        color: #fff;
+    }
+
+    .admin-navigation a[aria-current="page"] {
+        box-shadow: inset 3px 0 #a1d8c1;
+    }
+
+    .admin-metric {
+        border-block-start: 3px solid var(--medloby-accent-text);
+    }
+
+    .appointment-entry {
+        padding: 0.85rem 1rem;
+    }
+
+    .appointment-entry time {
+        color: var(--medloby-accent-text);
+        font-weight: 600;
+    }
+
+    [data-calendar-appointments] > li {
+        border-inline-start: 3px solid var(--medloby-accent-text);
+    }
+
+    @media (max-width: 63.99rem) {
+        .admin-sidebar .workspace-mobile-toggle {
+            display: inline-flex;
+        }
+
+        .admin-sidebar:has(.workspace-mobile-toggle[aria-expanded="false"]) .admin-navigation {
+            display: none;
+        }
+
+        .admin-navigation {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .admin-navigation-title {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (max-width: 47.99rem) {
+        .workspace-topbar .workspace-mobile-toggle {
+            display: inline-flex;
+        }
+
+        .workspace-topbar .workspace-menu {
+            flex: 1 0 100%;
+            padding-block: 0.4rem;
+            border-top: 1px solid #608478;
+        }
+
+        .workspace-topbar:has(.workspace-mobile-toggle[aria-expanded="false"]) .workspace-menu {
+            display: none;
+        }
+
+        .workspace-nav,
+        .workspace-account {
+            width: 100%;
+        }
+
+        .crm-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .crm-navigation {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 23rem) {
+        .admin-navigation {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}

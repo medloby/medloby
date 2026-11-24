@@ -81,7 +81,7 @@ export function mountCrmLeads(section, { api, onChanged, openAppointment, bookFo
         showStatus(find('stage', row), lead.pipeline_stage?.name ?? '');
         const details = find('details', row);
         details.dataset.leadId = lead.id;
-        details.setAttribute('aria-label', name + ' ayrıntısı');
+        details.setAttribute('aria-label', 'Ayrıntı: ' + name);
         details.addEventListener('click', () => openEditor(lead));
         return row;
     }

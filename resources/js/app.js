@@ -1,13 +1,13 @@
-import { mountPackageOffers } from './package-offers';
-import { mountPlatformAdmin } from './platform-admin';
+import { mountWorkspaceNavigation } from './workspace-navigation';
 
 const workspace = document.getElementById('offer-workspace');
 
 if (workspace) {
-    mountPackageOffers(workspace);
+    mountWorkspaceNavigation(workspace.querySelector('[data-mobile-navigation]'));
+    import('./package-offers').then(({ mountPackageOffers }) => mountPackageOffers(workspace));
 }
 
 const admin = document.querySelector('[data-platform-admin]');
 if (admin) {
-    mountPlatformAdmin(admin);
+    import('./platform-admin').then(({ mountPlatformAdmin }) => mountPlatformAdmin(admin));
 }

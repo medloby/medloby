@@ -9,31 +9,42 @@
         @fonts
         @vite('resources/css/app.css')
     </head>
-    <body class="min-h-screen bg-[#f7f7f1] font-sans text-[#172b26] antialiased dark:bg-slate-950 dark:text-slate-100">
-        <header class="border-b border-[#dbe3dc] dark:border-slate-800">
-            <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-12">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-3 rounded-md text-2xl font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700">
-                    <span class="grid size-9 place-items-center rounded-lg bg-[#164a40] text-base font-bold text-white dark:bg-teal-300 dark:text-slate-950" aria-hidden="true">M</span>
-                    Medloby
-                </a>
-                <a href="{{ route('home') }}#klinikler" class="offer-button offer-button-secondary">Klinik aramasına dön</a>
-            </div>
-        </header>
-        <main class="mx-auto grid max-w-7xl gap-6 px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <h1 class="min-w-0 break-words text-4xl font-semibold tracking-tight">{{ $clinic->name }}</h1>
-                @if ($hasPackages)
-                    <a href="{{ route('package-offers', ['clinic' => $clinic->slug]) }}#katalog" class="offer-button offer-button-secondary">Kliniğin paketlerini incele</a>
-                @endif
-            </div>
-            @include('clinic-directory.contact-links', ['links' => $clinicContact, 'label' => 'Klinik iletişimi'])
-            <section class="grid gap-4" aria-labelledby="clinic-branches-title">
-                <h2 id="clinic-branches-title" class="text-2xl font-semibold tracking-tight">Şubeler</h2>
-                <div class="grid items-start gap-4 sm:grid-cols-2">
+    <body class="medloby-public">
+        <a href="#icerik" class="medloby-skip">İçeriğe geç</a>
+        <x-public-header />
+        <main id="icerik" tabindex="-1">
+            <header class="clinic-profile-head">
+                <div class="medloby-container public-section grid gap-5">
+                    <nav aria-label="Sayfa konumu">
+                        <ol class="flex flex-wrap items-center gap-2 text-sm">
+                            <li><a class="medloby-link" href="{{ route('home', ['q' => '']) }}#klinikler">Klinik rehberi</a></li>
+                            <li aria-hidden="true">/</li>
+                            <li aria-current="page" class="medloby-muted break-words">{{ $clinic->name }}</li>
+                        </ol>
+                    </nav>
+                    <h1 class="clinic-profile-title">{{ $clinic->name }}</h1>
+                    <p class="medloby-muted">{{ $branches->count() }} şube
+                        @if ($branches->pluck('city')->filter()->isNotEmpty())
+                            · {{ $branches->pluck('city')->filter()->unique()->join(', ') }}
+                        @endif
+                    </p>
+                    @include('clinic-directory.contact-links', ['links' => $clinicContact, 'label' => 'Klinik iletişimi'])
+                    <div class="flex flex-wrap gap-2">
+                        <a href="#subeler" class="offer-button">{{ $bookable->isNotEmpty() ? 'Randevu seçeneklerini gör' : 'Şubeleri incele' }}</a>
+                        @if ($hasPackages)
+                            <a href="{{ route('package-offers', ['clinic' => $clinic->slug]) }}#katalog" class="offer-button offer-button-secondary">Kliniğin paketlerini incele</a>
+                        @endif
+                    </div>
+                </div>
+            </header>
+            <section id="subeler" class="medloby-container public-section grid gap-5" aria-labelledby="clinic-branches-title" tabindex="-1">
+                <h2 id="clinic-branches-title" class="public-heading">Şubeler</h2>
+                <div class="grid items-start gap-4 md:grid-cols-2">
                     @foreach ($branches as $branch)
-                        <article id="sube-{{ $branch->id }}" tabindex="-1" class="grid min-w-0 scroll-mt-6 gap-4 rounded-2xl border border-[#d6e0d5] bg-white p-5 target:border-teal-700 sm:p-6 dark:border-slate-800 dark:bg-slate-900 dark:target:border-teal-400">
+                        <article id="sube-{{ $branch->id }}" tabindex="-1" class="medloby-surface clinic-branch-card">
                             <div class="grid gap-1 break-words">
                                 <h3 class="text-xl font-semibold tracking-tight">{{ $branch->name }}</h3>
+                                <span class="medloby-chip mt-1">{{ $bookable->contains($branch->id) ? 'Çevrimiçi randevu açık' : 'Çevrimiçi randevu kapalı.' }}</span>
                                 @if ($branch->district || $branch->city)
                                     <p class="text-sm text-slate-600 dark:text-slate-300">{{ implode(' / ', array_filter([$branch->district, $branch->city])) }}</p>
                                 @endif
@@ -45,7 +56,11 @@
                             @if ($branch->treatments->isNotEmpty())
                                 <div class="grid gap-1 break-words">
                                     <h4 class="text-sm font-semibold">Tedaviler</h4>
-                                    <p class="text-sm text-slate-600 dark:text-slate-300">{{ $branch->treatments->pluck('name')->join(', ') }}</p>
+                                    <ul class="flex flex-wrap gap-1.5">
+                                        @foreach ($branch->treatments as $treatment)
+                                            <li class="medloby-chip">{{ $treatment->name }}</li>
+                                        @endforeach
+                                    </ul>
                                 </div>
                             @endif
                             @if ($roster[$branch->id]->isNotEmpty())
@@ -64,7 +79,7 @@
                                                     @endif
                                                 </div>
                                                 @if ($doctor['bookable'])
-                                                    <a href="{{ route('package-offers') }}#randevu-al/{{ $branch->id }}/{{ $doctor['id'] }}" aria-label="{{ $branch->name }} · {{ $doctor['name'] }} için randevu al" class="offer-button offer-button-secondary justify-self-start">Bu hekimden randevu al</a>
+                                                    <a href="{{ route('package-offers') }}#randevu-al/{{ $branch->id }}/{{ $doctor['id'] }}" aria-label="Bu hekimden randevu al. {{ $branch->name }} · {{ $doctor['name'] }}" class="offer-button offer-button-secondary justify-self-start">Bu hekimden randevu al</a>
                                                 @endif
                                             </li>
                                         @endforeach
@@ -85,19 +100,12 @@
                             @endif
                             @if ($bookable->contains($branch->id))
                                 <a href="{{ route('package-offers') }}#randevu-al/{{ $branch->id }}" aria-label="{{ $branch->name }} için randevu al" class="offer-button justify-self-start">Randevu al</a>
-                            @else
-                                <p class="text-sm text-slate-600 dark:text-slate-300">Çevrimiçi randevu kapalı.</p>
                             @endif
                         </article>
                     @endforeach
                 </div>
             </section>
         </main>
-        <footer class="border-t border-[#dbe3dc] dark:border-slate-800">
-            <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-slate-600 sm:px-8 lg:px-12 dark:text-slate-300">
-                <p class="font-semibold">Medloby</p>
-                @include('privacy.footer-links')
-            </div>
-        </footer>
+        @include('clinic-directory.footer')
     </body>
 </html>

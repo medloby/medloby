@@ -250,7 +250,7 @@ export function mountPackageOffers(root) {
         get('package-request').hidden = !requestingPackage;
         get('package-request-name').textContent = requestingPackage ? pendingPackage.name : '';
         get('page-title').textContent = inCrm ? 'Klinik CRM' : browsing ? 'Tedavi paketleri' : inAppointments ? 'Randevularım'
-            : inJourney ? 'Tedavi sürecim' : bookingSelection ? 'Randevu al' : 'Paket teklifleri';
+            : inJourney ? 'Tedavi sürecim' : bookingSelection ? 'Randevu al' : 'Görüşmeler ve teklifler';
         document.title = get('page-title').textContent + ' | Medloby';
         get('discovery-link').setAttribute('aria-current', browsing ? 'page' : 'false');
         get('offers-link').setAttribute('aria-current', outsideConversations ? 'false' : 'page');
@@ -261,7 +261,7 @@ export function mountPackageOffers(root) {
         get('sign-in').hidden = browsing || Boolean(user);
         get('sign-in-description').textContent = bookingSelection
             ? 'Seçtiğiniz şubede randevu almak için hasta hesabınızla giriş yapın.'
-            : 'Klinik veya hasta hesabınızla görüşmelerinizdeki paket tekliflerine erişin.';
+            : 'Hasta hesabınız veya klinik giriş bilgilerinizle devam edin.';
         get('email-verification').hidden = browsing || !user || verified;
         get('verification-address').textContent = user?.email ?? '';
         get('booking-return').hidden = bookingSelection === null;
@@ -859,12 +859,12 @@ export function mountPackageOffers(root) {
     }
 
     function renderScheduledAppointment(appointment, { actions, patient, refresh } = {}) {
-        const row = element('li', '', 'grid min-w-0 gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-900');
+        const row = element('li', '', 'medloby-surface appointment-entry grid gap-1.5 text-sm');
         const date = element('time', appointmentDateLabel(appointment.starts_at, appointment.ends_at));
         date.dateTime = appointment.starts_at.replace(' ', 'T');
         const context = [appointment.business_name, appointment.branch_name, appointment.doctor_name].filter(Boolean).join(' · ');
         row.append(
-            element('strong', appointment.treatment_name ?? 'Randevu', 'break-words'),
+            element('strong', appointment.treatment_name ?? 'Randevu', 'break-words text-base'),
             date,
         );
         if (context) {
@@ -873,7 +873,7 @@ export function mountPackageOffers(root) {
         if (appointment.offer_title) {
             row.append(element('span', appointment.offer_title, 'break-words text-slate-600 dark:text-slate-300'));
         }
-        row.append(element('span', appointmentStatusLabels[appointment.status] ?? appointment.status, 'text-xs font-semibold text-slate-600 dark:text-slate-300'));
+        row.append(element('span', appointmentStatusLabels[appointment.status] ?? appointment.status, 'medloby-chip'));
 
         if (actions?.length) {
             const controls = element('div', '', 'mt-2 flex flex-wrap gap-2');

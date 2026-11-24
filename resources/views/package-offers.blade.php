@@ -7,36 +7,38 @@
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-slate-50 font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <body class="medloby-workspace">
         <div id="offer-workspace">
-            <header class="border-b border-slate-800 bg-slate-950 text-white">
-                <div class="mx-auto flex min-h-18 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
-                    <a href="{{ route('home') }}" class="inline-flex items-center gap-3 text-lg font-semibold tracking-tight">
-                        <span class="grid size-9 place-items-center rounded-lg bg-teal-300 text-sm font-bold text-slate-950" aria-hidden="true">M</span>
-                        Medloby
-                    </a>
-                    <nav class="flex flex-wrap items-center gap-2 text-sm" aria-label="Medloby">
-                        <a href="#gorusmeler" id="offers-link" class="rounded-lg px-3 py-2 hover:bg-slate-800 aria-[current=page]:bg-slate-800">Paket teklifleri</a>
-                        <a href="#katalog" id="discovery-link" class="rounded-lg px-3 py-2 hover:bg-slate-800 aria-[current=page]:bg-slate-800">Tedavi paketleri</a>
-                        <a href="#randevular" id="patient-appointments-link" class="rounded-lg px-3 py-2 hover:bg-slate-800 aria-[current=page]:bg-slate-800" hidden>Randevularım</a>
-                        <a href="#tedavi-surecim" id="patient-journey-link" class="rounded-lg px-3 py-2 hover:bg-slate-800 aria-[current=page]:bg-slate-800" hidden>Tedavi sürecim</a>
-                    </nav>
-                    <div id="account" class="flex flex-wrap items-center gap-3" hidden>
-                        <span id="account-name" class="text-sm text-slate-200"></span>
-                        <button id="notifications-button" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-600 px-3 py-2 text-sm hover:bg-slate-800" hidden>
-                            Bildirimler
-                            <span id="notifications-count" class="rounded-full bg-teal-300 px-1.5 text-xs font-semibold text-slate-950" aria-hidden="true" hidden></span>
-                        </button>
-                        <button id="support-tickets-button" type="button" class="rounded-lg border border-slate-600 px-3 py-2 text-sm hover:bg-slate-800" hidden>Destek taleplerim</button>
-                        <button id="catalog-button" type="button" class="rounded-lg border border-slate-600 px-3 py-2 text-sm hover:bg-slate-800" hidden>Paketleri yönet</button>
-                        <a id="platform-admin-link" href="{{ route('platform-admin') }}" class="rounded-lg bg-teal-300 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-200" hidden>Platform yönetimi</a>
-                        <button id="logout" type="button" class="rounded-lg border border-slate-600 px-3 py-2 text-sm hover:bg-slate-800">Çıkış yap</button>
+            <a href="#page-title" class="medloby-skip">İçeriğe geç</a>
+            <header class="workspace-topbar" data-mobile-navigation>
+                <div class="mx-auto flex min-h-16 max-w-[88rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5 sm:px-8">
+                    <x-medloby-brand />
+                    <button type="button" class="workspace-mobile-toggle" aria-controls="workspace-menu" aria-expanded="false" data-mobile-toggle>Menü</button>
+                    <div id="workspace-menu" class="workspace-menu">
+                        <nav class="workspace-nav" aria-label="Hasta ve klinik işlemleri">
+                            <a href="{{ route('home') }}#klinikler">Klinik ara</a>
+                            <a href="#katalog" id="discovery-link">Tedavi paketleri</a>
+                            <a href="#gorusmeler" id="offers-link">Görüşmeler ve teklifler</a>
+                            <a href="#randevular" id="patient-appointments-link" hidden>Randevularım</a>
+                            <a href="#tedavi-surecim" id="patient-journey-link" hidden>Tedavi sürecim</a>
+                        </nav>
+                        <div id="account" class="workspace-account" hidden>
+                            <span id="account-name"></span>
+                            <button id="notifications-button" type="button" hidden>
+                                Bildirimler
+                                <span id="notifications-count" class="rounded-full bg-emerald-100 px-1.5 text-xs font-semibold text-emerald-950" aria-hidden="true" hidden></span>
+                            </button>
+                            <button id="support-tickets-button" type="button" hidden>Destek taleplerim</button>
+                            <button id="catalog-button" type="button" hidden>Paketleri yönet</button>
+                            <a id="platform-admin-link" href="{{ route('platform-admin') }}" hidden>Platform yönetimi</a>
+                            <button id="logout" type="button">Çıkış yap</button>
+                        </div>
                     </div>
                 </div>
             </header>
 
-            <main class="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
-                <h1 id="page-title" tabindex="-1" class="text-3xl font-semibold tracking-tight sm:text-4xl">Paket teklifleri</h1>
+            <main class="mx-auto max-w-[88rem] px-4 py-7 sm:px-8 sm:py-10">
+                <h1 id="page-title" tabindex="-1" class="workspace-heading">Görüşmeler ve teklifler</h1>
                 <p id="page-message" class="mt-4 max-w-2xl text-sm text-slate-700 dark:text-slate-200" role="status" hidden></p>
                 <a href="{{ route('home') }}#klinikler" id="booking-return" class="offer-button offer-button-secondary mt-4" hidden>Klinik aramasına dön</a>
                 <p id="booking-account-required" class="mt-4 text-sm text-slate-700 dark:text-slate-200" hidden>Seçtiğiniz şubede randevu almak için hasta hesabınızla giriş yapın.</p>
@@ -52,9 +54,9 @@
                 @include('patient-journey')
                 @include('patient-booking')
 
-                <section id="sign-in" class="mt-6 max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900" aria-labelledby="sign-in-title">
+                <section id="sign-in" class="workspace-panel mt-6 max-w-md" aria-labelledby="sign-in-title">
                     <h2 id="sign-in-title" class="text-xl font-semibold">Hesabınıza giriş yapın</h2>
-                    <p id="sign-in-description" class="mt-2 text-sm text-slate-600 dark:text-slate-300">Klinik veya hasta hesabınızla görüşmelerinizdeki paket tekliflerine erişin.</p>
+                    <p id="sign-in-description" class="mt-2 text-sm text-slate-600 dark:text-slate-300">Hasta hesabınız veya klinik giriş bilgilerinizle devam edin.</p>
                     @if (session('password_reset'))
                         <p class="mt-4 text-sm font-medium text-teal-800 dark:text-teal-300" role="status">{{ session('password_reset') }}</p>
                     @endif
@@ -107,8 +109,8 @@
                     </div>
                 </section>
 
-                <div id="workspace" class="mt-7 grid items-start gap-5 lg:grid-cols-[minmax(16rem,18rem)_minmax(0,1fr)]" hidden>
-                    <aside class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-labelledby="conversations-title">
+                <div id="workspace" class="mt-7 grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)]" hidden>
+                    <aside class="workspace-panel" aria-labelledby="conversations-title">
                         <h2 id="conversations-title" class="px-2 py-1 font-semibold">Görüşmeler</h2>
                         <div id="conversation-list" class="mt-3 grid gap-1.5"></div>
                         <nav id="conversation-pages" class="mt-4 flex justify-between gap-2" aria-label="Görüşme sayfaları" hidden>
@@ -117,7 +119,7 @@
                         </nav>
                     </aside>
 
-                    <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-slate-800 dark:bg-slate-900" aria-labelledby="conversation-title">
+                    <section class="workspace-panel" aria-labelledby="conversation-title">
                         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
                             <div class="min-w-0">
                                 <h2 id="conversation-title" tabindex="-1" class="break-words text-2xl font-semibold tracking-tight">Görüşme seçin</h2>
@@ -254,14 +256,14 @@
             </template>
 
             <template id="offer-template">
-                <article class="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 dark:border-slate-700 dark:bg-slate-950">
+                <article class="medloby-surface grid gap-4 p-4 sm:p-5">
                     <header class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
                             <h3 class="break-words text-lg font-semibold" data-title></h3>
                             <p class="mt-1 text-sm font-semibold text-teal-900 dark:text-teal-300" data-price></p>
                             <p class="mt-1 text-sm text-slate-600 dark:text-slate-300" data-valid-until hidden></p>
                         </div>
-                        <span class="rounded-full bg-slate-200 px-2.5 py-1 text-xs font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200" data-offer-status></span>
+                        <span class="medloby-chip" data-offer-status></span>
                     </header>
                     <p class="whitespace-pre-wrap break-words text-sm text-slate-600 dark:text-slate-300" data-description hidden></p>
                     <p class="text-sm font-medium text-slate-700 dark:text-slate-200" data-travel-inclusions hidden></p>

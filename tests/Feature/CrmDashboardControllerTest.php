@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\Business;
 use App\Models\BusinessUser;
@@ -51,6 +52,25 @@ beforeEach(function () {
     );
 
     $this->actingAs($this->user);
+});
+
+test('crm dashboard counts appointments in the authorized branch local day', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-11-23 22:30:00', 'UTC'));
+    foreach ([
+        [$this->branch, '2026-11-23 23:45:00', '2026-11-24 00:15:00'],
+        [$this->branch, '2026-11-24 11:00:00', '2026-11-24 11:30:00'],
+        [$this->branch, '2026-11-24 23:30:00', '2026-11-25 00:00:00'],
+        [$this->branch, '2026-11-25 00:00:00', '2026-11-25 00:30:00'],
+        [$this->otherBranch, '2026-11-24 14:00:00', '2026-11-24 14:30:00'],
+    ] as [$branch, $start, $end]) {
+        Appointment::create([
+            'business_id' => $branch->business_id, 'branch_id' => $branch->id, 'status' => 'confirmed',
+            'starts_at' => $start, 'ends_at' => $end,
+        ]);
+    }
+
+    $this->getJson("/api/branches/{$this->branch->id}/crm/dashboard")
+        ->assertOk()->assertJsonPath('data.summary.today_appointments', 3);
 });
 
 test('can view crm dashboard for branch', function () {

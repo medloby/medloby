@@ -8,15 +8,15 @@
         @fonts
         @vite('resources/css/app.css')
     </head>
-    <body class="min-h-screen bg-slate-50 font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <body class="medloby-workspace">
         <header class="border-b border-slate-200 dark:border-slate-800">
             <nav class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-5 py-4" aria-label="Medloby">
-                <a href="{{ route('home') }}" class="text-xl font-semibold">Medloby</a>
+                <x-medloby-brand />
                 <a href="{{ route('package-offers') }}#gorusmeler" class="offer-button offer-button-secondary">Girişe dön</a>
             </nav>
         </header>
         <main class="mx-auto max-w-lg px-5 py-8 sm:py-12">
-            <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+            <section class="workspace-panel">
                 <h1 class="text-2xl font-semibold tracking-tight">{{ $link ? 'Yeni şifre oluştur' : 'Şifremi unuttum' }}</h1>
                 @if ($message)
                     <p class="mt-4 text-sm font-medium text-red-800 dark:text-red-300" role="alert">{{ $message }}</p>

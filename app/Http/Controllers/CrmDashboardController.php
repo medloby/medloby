@@ -34,6 +34,11 @@ class CrmDashboardController extends Controller
         $localDay = CarbonImmutable::today('Europe/Istanbul');
         $dayStart = $localDay->utc();
         $nextDayStart = $localDay->addDay()->utc();
+        $todayAppointments = $branch->appointments()
+            ->where('business_id', $branch->business_id)
+            ->where('starts_at', '<', $localDay->addDay()->toDateTimeString())
+            ->where('ends_at', '>', $localDay->toDateTimeString())
+            ->count();
 
         $totalLeads = (clone $baseLeadQuery)->count();
 
@@ -139,6 +144,7 @@ class CrmDashboardController extends Controller
                 'can_view_finances' => $request->user()->branchFinancePermissions($branch) !== [],
                 'can_view_inventory' => $request->user()->branchInventoryPermissions($branch) !== [],
                 'summary' => [
+                    'today_appointments' => $todayAppointments,
                     'total_leads' => $totalLeads,
                     'new_leads' => $newLeads,
                     'converted_leads' => $convertedLeads,

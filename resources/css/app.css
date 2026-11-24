@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import './public.css';
+@import './workspace.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -8,32 +10,232 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+@layer base {
+    :root {
+        --medloby-paper: #f7f7f1;
+        --medloby-surface: #ffffff;
+        --medloby-quiet: #eaf0e9;
+        --medloby-workspace: #f4f6f4;
+        --medloby-ink: #172b26;
+        --medloby-muted: #495e55;
+        --medloby-line: #ccd8d0;
+        --medloby-field-line: #7a9185;
+        --medloby-action: #164a40;
+        --medloby-action-hover: #10382f;
+        --medloby-accent-text: #236658;
+        --medloby-focus: #176657;
+        --medloby-radius: 0.68rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --medloby-paper: #121e1b;
+            --medloby-surface: #1d2c27;
+            --medloby-quiet: #23352d;
+            --medloby-workspace: #121d19;
+            --medloby-ink: #e8f1eb;
+            --medloby-muted: #bdccc3;
+            --medloby-line: #43594f;
+            --medloby-field-line: #889f92;
+            --medloby-action: #9ed5c2;
+            --medloby-action-hover: #bce9d9;
+            --medloby-accent-text: #a8e3cc;
+            --medloby-focus: #b3ecd8;
+        }
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--medloby-focus);
+        outline-offset: 3px;
+    }
+
+    [hidden]:not([hidden="until-found"]) {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            scroll-behavior: auto !important;
+            transition-duration: 0s !important;
+        }
+    }
+}
+
 @layer components {
+    .medloby-container {
+        width: min(100% - clamp(2rem, 8vw, 7rem), 78rem);
+        margin-inline: auto;
+    }
+
+    .medloby-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.58rem;
+        width: fit-content;
+        min-height: 2.75rem;
+        border-radius: 0.3rem;
+        color: var(--medloby-ink);
+        font-size: 1.42rem;
+        font-weight: 685;
+        letter-spacing: -0.055em;
+        line-height: 1.13;
+    }
+
+    .medloby-brand svg {
+        color: var(--medloby-action);
+        flex: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .medloby-brand {
+            --medloby-brand-mark: #10382f;
+        }
+    }
+
+    .medloby-link {
+        color: var(--medloby-accent-text);
+        font-weight: 625;
+        text-decoration: underline;
+        text-underline-offset: 0.22em;
+    }
+
+    .medloby-link:hover {
+        text-decoration-thickness: 0.12em;
+    }
+
+    .medloby-muted {
+        color: var(--medloby-muted);
+    }
+
+    .medloby-surface {
+        min-width: 0;
+        border: 1px solid var(--medloby-line);
+        border-radius: var(--medloby-radius);
+        background: var(--medloby-surface);
+    }
+
+    .medloby-chip {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        min-height: 1.65rem;
+        max-width: 100%;
+        padding: 0.2rem 0.65rem;
+        border: 1px solid var(--medloby-line);
+        border-radius: 0.38rem;
+        background: var(--medloby-quiet);
+        color: var(--medloby-ink);
+        font-size: 0.8rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .medloby-empty {
+        padding: 1.25rem;
+        border: 1px dashed var(--medloby-line);
+        border-radius: var(--medloby-radius);
+        background: var(--medloby-surface);
+    }
+
+    .medloby-skip {
+        position: fixed;
+        z-index: 60;
+        top: 0.75rem;
+        left: 0.75rem;
+        transform: translateY(calc(-100% - 1.25rem));
+        border: 1px solid var(--medloby-line);
+        border-radius: var(--medloby-radius);
+        padding: 0.75rem;
+        background: var(--medloby-surface);
+        color: var(--medloby-ink);
+        font-weight: 650;
+    }
+
+    .medloby-skip:focus {
+        transform: none;
+    }
+
     .offer-field {
-        @apply grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200;
+        @apply grid min-w-0 gap-1.5 text-sm font-medium;
+        color: var(--medloby-ink);
     }
 
     .offer-control {
-        @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-offset-2
-            focus-visible:outline-2 focus-visible:outline-teal-700 disabled:opacity-60
-            dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:focus-visible:outline-teal-400;
+        @apply w-full min-w-0 px-3 py-2 text-sm disabled:opacity-60;
+        min-height: 2.75rem;
+        border: 1px solid var(--medloby-field-line);
+        border-radius: 0.48rem;
+        background: var(--medloby-surface);
+        color: var(--medloby-ink);
+    }
+
+    .offer-control::placeholder {
+        color: var(--medloby-muted);
+    }
+
+    .offer-control[aria-invalid="true"] {
+        @apply border-rose-800 dark:border-rose-300;
     }
 
     .offer-button {
-        @apply inline-flex min-h-10 items-center justify-center rounded-xl border border-transparent bg-teal-800 px-4 py-2
-            text-sm font-semibold text-white transition-colors hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-50
-            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700
-            dark:bg-teal-700 dark:hover:bg-teal-600 dark:focus-visible:outline-teal-400;
+        @apply inline-flex min-h-11 items-center justify-center gap-2 border border-transparent px-3.5 py-2
+            text-center text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+        border-radius: 0.48rem;
+        background: var(--medloby-action);
+        color: white;
+        overflow-wrap: anywhere;
+    }
+
+    .offer-button:not(:disabled):hover {
+        background: var(--medloby-action-hover);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .offer-button {
+            color: #10382f;
+        }
     }
 
     .offer-button-secondary {
-        @apply border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900
-            dark:text-slate-100 dark:hover:bg-slate-700;
+        border-color: var(--medloby-field-line);
+        background: var(--medloby-surface);
+        color: var(--medloby-ink);
+    }
+
+    .offer-button-secondary:not(:disabled):hover {
+        background: var(--medloby-quiet);
     }
 
     .offer-dialog {
-        @apply fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border
-            border-slate-200 bg-white p-5 text-slate-900 shadow-2xl backdrop:bg-slate-950/60 sm:p-7
-            dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
+        @apply fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto border p-4
+            shadow-xl backdrop:bg-slate-950/60 sm:p-7;
+        border-color: var(--medloby-line);
+        border-radius: var(--medloby-radius);
+        color: var(--medloby-ink);
+        background: var(--medloby-surface);
+        overscroll-behavior: contain;
+    }
+
+    body:has(.offer-dialog:modal) {
+        overflow: hidden;
+    }
+
+    .medloby-table-scroll {
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        max-width: 100%;
+    }
+
+    .medloby-table-scroll th,
+    .medloby-table-scroll td {
+        padding: 0.48rem 0.68rem;
+        overflow-wrap: anywhere;
+    }
+
+    .medloby-table-scroll th {
+        background: var(--medloby-quiet);
+        color: var(--medloby-ink);
     }
 }

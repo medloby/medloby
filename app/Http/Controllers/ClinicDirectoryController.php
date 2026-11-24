@@ -26,27 +26,35 @@ class ClinicDirectoryController extends Controller
     public function index(Request $request): View
     {
         $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
             'klinik' => ['nullable', 'string', 'max:100'],
             'konum' => ['nullable', 'string', 'max:100'],
             'tedavi' => ['nullable', 'string', 'max:100'],
         ]);
+        $query = $filters['q'] ?? '';
         $name = $filters['klinik'] ?? '';
         $location = $filters['konum'] ?? '';
         $treatment = $filters['tedavi'] ?? '';
         $clinics = null;
+        $bookable = collect();
 
-        if ($request->hasAny(['klinik', 'konum', 'tedavi', 'klinik_sayfa'])) {
+        if ($request->hasAny(['q', 'klinik', 'konum', 'tedavi', 'klinik_sayfa'])) {
             $clinics = Business::query()->publiclyListed()
-                ->whereHas('branches', fn (Builder $branches) => $this->matchingBranches($branches, $name, $location, $treatment))
-                ->with(['branches' => fn (HasMany $branches) => $this->matchingBranches($branches->getQuery(), $name, $location, $treatment)
-                    ->when($treatment !== '', fn (Builder $query) => $query->with(['treatments' => fn (BelongsToMany $treatments) => $this->matchingTreatments($treatments->getQuery(), $treatment)
-                        ->orderBy('treatments.name')->select('treatments.id', 'treatments.name')]))
+                ->whereHas('branches', fn (Builder $branches) => $this->matchingBranches($branches, $name, $location, $treatment, $query))
+                ->with(['branches' => fn (HasMany $branches) => $this->matchingBranches($branches->getQuery(), $name, $location, $treatment, $query)
+                    ->with(['treatments' => fn (BelongsToMany $treatments) => $this->matchingTreatments($treatments->getQuery(), $treatment)
+                        ->orderBy('treatments.name')->select('treatments.id', 'treatments.name')])
                     ->orderBy('city')->orderBy('district')->orderBy('name')->orderBy('id')->select('id', 'business_id', 'name', 'city', 'district')])
                 ->orderBy('name')->orderBy('id')->paginate(9, ['id', 'name', 'slug'], 'klinik_sayfa')
                 ->appends($filters)->fragment('klinikler');
+
+            $branchIds = $clinics->getCollection()->flatMap(fn (Business $clinic): array => $clinic->branches->modelKeys());
+            if ($branchIds->isNotEmpty()) {
+                $bookable = Branch::query()->bookableOnline()->whereKey($branchIds->all())->pluck('branches.id');
+            }
         }
 
-        return view('welcome', compact('name', 'location', 'treatment', 'clinics'));
+        return view('welcome', compact('query', 'name', 'location', 'treatment', 'clinics', 'bookable'));
     }
 
     public function show(string $clinic, ClinicContactPublication $publication): View
@@ -97,15 +105,12 @@ class ClinicDirectoryController extends Controller
         })->sortBy('name')->values();
     }
 
-    private function matchingBranches(Builder $branches, string $name, string $location, string $treatment): Builder
+    private function matchingBranches(Builder $branches, string $name, string $location, string $treatment, string $query): Builder
     {
         $branches->where('branches.status', 'active');
 
         if ($name !== '') {
-            $branches->where(function (Builder $matching) use ($name): void {
-                $this->contains($matching, $name, 'branches.name');
-                $matching->orWhereHas('business', fn (Builder $business) => $this->contains($business, $name, 'businesses.name'));
-            });
+            $branches->where(fn (Builder $matching) => $this->matchClinicName($matching, $name));
         }
 
         if ($location !== '') {
@@ -116,16 +121,26 @@ class ClinicDirectoryController extends Controller
             $branches->whereHas('treatments', fn (Builder $treatments) => $this->matchingTreatments($treatments, $treatment));
         }
 
+        if ($query !== '') {
+            $branches->where(fn (Builder $matching) => $this->matchClinicName($matching, $query)
+                ->orWhereHas('treatments', fn (Builder $treatments) => $this->matchingTreatments($treatments, $query)));
+        }
+
         return $branches;
+    }
+
+    private function matchClinicName(Builder $branches, string $name): Builder
+    {
+        return $this->contains($branches, $name, 'branches.name')
+            ->orWhereHas('business', fn (Builder $business) => $this->contains($business, $name, 'businesses.name'));
     }
 
     private function matchingTreatments(Builder $treatments, string $name): Builder
     {
-        return $this->contains(
-            $treatments->where('treatments.is_active', true)->where('branch_treatment.is_active', true),
-            $name,
-            'treatments.name',
-        );
+        $treatments->where('treatments.is_active', true)->where('branch_treatment.is_active', true);
+
+        return $name === '' ? $treatments : $treatments->where(fn (Builder $matches) => $this->contains($matches, $name, 'treatments.name')
+            ->orWhereHas('treatmentCategory', fn (Builder $category) => $this->contains($category->where('is_active', true), $name, 'treatment_categories.name')));
     }
 
     private function contains(Builder $query, string $term, string ...$columns): Builder

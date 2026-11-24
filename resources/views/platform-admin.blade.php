@@ -8,14 +8,11 @@
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-slate-50 font-sans text-slate-950 dark:bg-slate-950 dark:text-slate-100">
+    <body class="medloby-workspace">
         <div data-platform-admin>
             <main class="mx-auto grid min-h-screen max-w-md content-center gap-6 px-5 py-10" data-admin-sign-in>
-                <a href="{{ route('home') }}" class="inline-flex w-fit items-center gap-3 text-lg font-semibold tracking-tight">
-                    <span class="grid size-9 place-items-center rounded-lg bg-teal-300 text-sm font-bold text-slate-950" aria-hidden="true">M</span>
-                    Medloby
-                </a>
-                <section class="grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900" aria-labelledby="admin-login-title">
+                <x-medloby-brand />
+                <section class="workspace-panel grid gap-5" aria-labelledby="admin-login-title">
                     <h1 id="admin-login-title" class="text-2xl font-semibold tracking-tight">Platform yönetimi</h1>
                     <form method="post" class="grid gap-4" data-admin-login>
                         <label class="offer-field">Platform hesabı e-postası

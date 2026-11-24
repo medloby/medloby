@@ -1,53 +1,81 @@
-<section id="klinikler" class="scroll-mt-4 border-t border-[#dbe3dc] dark:border-slate-800" aria-labelledby="clinic-search-title">
-    <div class="mx-auto grid max-w-7xl gap-6 px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
-        <h2 id="clinic-search-title" class="text-3xl leading-tight font-semibold tracking-tight">Klinik ara</h2>
-        <form action="{{ route('home') }}#klinikler" method="get" role="search" aria-label="Klinik arama" class="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
-            <label class="offer-field">
-                Klinik veya şube adı
-                <input name="klinik" type="search" class="offer-control" maxlength="100" value="{{ $name }}">
-            </label>
-            <label class="offer-field">
-                İl veya ilçe
-                <input name="konum" type="search" class="offer-control" maxlength="100" value="{{ $location }}">
-            </label>
-            <label class="offer-field">
-                Tedavi adı
-                <input name="tedavi" type="search" class="offer-control" maxlength="100" value="{{ $treatment }}" placeholder="Örneğin diş temizliği">
-            </label>
-            <button type="submit" class="offer-button min-h-11">Klinikleri ara</button>
-        </form>
-        @if ($errors->hasAny(['klinik', 'konum', 'tedavi']))
-            <p role="alert" class="text-sm text-rose-800 dark:text-rose-300">Her arama alanına en fazla 100 karakter girin.</p>
+<section id="klinikler" class="public-band" aria-labelledby="clinic-search-title" tabindex="-1">
+    <div class="medloby-container public-section">
+        <details class="clinic-filters" @if ($clinics !== null || $errors->any()) open @endif>
+            <summary>Arama filtreleri</summary>
+            <form action="{{ route('home') }}#klinikler" method="get" role="search" aria-label="Klinik arama filtreleri" class="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
+                @if ($query !== '')
+                    <input type="hidden" name="q" value="{{ $query }}">
+                @endif
+                <label class="offer-field">
+                    Klinik veya şube adı
+                    <input name="klinik" type="search" class="offer-control" maxlength="100" value="{{ $name }}" @error('klinik') aria-invalid="true" aria-describedby="clinic-search-error" @enderror>
+                </label>
+                <label class="offer-field">
+                    İl veya ilçe
+                    <input name="konum" type="search" class="offer-control" maxlength="100" value="{{ $location }}" @error('konum') aria-invalid="true" aria-describedby="clinic-search-error" @enderror>
+                </label>
+                <label class="offer-field">
+                    Tedavi veya branş adı
+                    <input name="tedavi" type="search" class="offer-control" maxlength="100" value="{{ $treatment }}" @error('tedavi') aria-invalid="true" aria-describedby="clinic-search-error" @enderror>
+                </label>
+                <button type="submit" class="offer-button">Klinikleri ara</button>
+            </form>
+        </details>
+        @if ($errors->hasAny(['q', 'klinik', 'konum', 'tedavi']))
+            <p id="clinic-search-error" role="alert" class="mt-3 text-sm text-rose-800 dark:text-rose-300">Her arama alanına en fazla 100 karakter girin.</p>
         @endif
 
         @if ($clinics !== null)
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="public-section-heading mt-7">
+                <h2 id="clinic-search-title">{{ $clinics->total() }} klinik bulundu</h2>
+                @if ($query !== '' || $name !== '' || $location !== '' || $treatment !== '')
+                    <a class="medloby-link" href="{{ route('home', ['q' => '']) }}#klinikler">Filtreleri temizle</a>
+                @endif
+            </div>
+            @if ($query !== '' || $name !== '' || $location !== '' || $treatment !== '')
+                <ul class="mb-4 flex flex-wrap gap-2" aria-label="Aktif arama filtreleri">
+                    @foreach (['Arama' => $query, 'Klinik' => $name, 'Konum' => $location, 'Tedavi veya branş' => $treatment] as $label => $value)
+                        @if ($value !== '')
+                            <li class="medloby-chip">{{ $label }} · {{ $value }}</li>
+                        @endif
+                    @endforeach
+                </ul>
+            @endif
+            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 @forelse ($clinics as $clinic)
-                    <article class="grid min-w-0 content-start gap-3 rounded-2xl border border-[#d6e0d5] bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+                    <article class="medloby-surface clinic-result">
                         <h3 class="break-words text-xl font-semibold tracking-tight">
-                            <a href="{{ route('clinics.show', $clinic->slug) }}" class="rounded-sm underline decoration-current/30 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700">{{ $clinic->name }}</a>
+                            <a href="{{ route('clinics.show', $clinic->slug) }}" class="medloby-link">{{ $clinic->name }}</a>
                         </h3>
                         <ul class="grid divide-y divide-slate-200 dark:divide-slate-700">
                             @foreach ($clinic->branches as $branch)
-                                <li class="grid gap-1 py-2 text-sm break-words">
-                                    <a href="{{ route('clinics.show', $clinic->slug) }}#sube-{{ $branch->id }}" class="justify-self-start rounded-sm font-semibold text-teal-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 dark:text-teal-300">{{ $branch->name }}</a>
+                                <li class="grid gap-1.5 py-3 text-sm break-words">
+                                    <a href="{{ route('clinics.show', $clinic->slug) }}#sube-{{ $branch->id }}" class="medloby-link w-fit">{{ $branch->name }}</a>
                                     @if ($branch->district || $branch->city)
-                                        <p class="text-slate-600 dark:text-slate-300">{{ implode(' / ', array_filter([$branch->district, $branch->city])) }}</p>
+                                        <p class="medloby-muted">{{ implode(' / ', array_filter([$branch->district, $branch->city])) }}</p>
                                     @endif
-                                    @if ($treatment !== '' && $branch->treatments->isNotEmpty())
-                                        <p class="text-slate-600 dark:text-slate-300">{{ $branch->treatments->pluck('name')->join(', ') }}</p>
+                                    @if ($branch->treatments->isNotEmpty())
+                                        <p class="medloby-muted">{{ $branch->treatments->take(3)->pluck('name')->join(', ') }}@if ($branch->treatments->count() > 3) · +{{ $branch->treatments->count() - 3 }} tedavi @endif</p>
+                                    @endif
+                                    @if ($bookable->contains($branch->id))
+                                        <a href="{{ route('package-offers') }}#randevu-al/{{ $branch->id }}" aria-label="{{ $branch->name }} için randevu al" class="offer-button offer-button-secondary mt-1 justify-self-start">Randevu al</a>
                                     @endif
                                 </li>
                             @endforeach
                         </ul>
                     </article>
                 @empty
-                    <p class="text-sm text-slate-600 sm:col-span-2 dark:text-slate-300">Aramanıza uygun klinik bulunamadı.</p>
+                    <div class="medloby-empty md:col-span-2 xl:col-span-3">
+                        <p class="font-semibold">Aramanıza uygun klinik bulunamadı.</p>
+                        <p class="mt-1 medloby-muted">Farklı bir tedavi, il veya ilçe ile aramayı deneyin.</p>
+                    </div>
                 @endforelse
             </div>
             @if ($clinics->hasPages())
-                {{ $clinics->links() }}
+                <div class="mt-6">{{ $clinics->links() }}</div>
             @endif
+        @else
+            <h2 id="clinic-search-title" class="sr-only">Klinik arama filtreleri</h2>
         @endif
     </div>
 </section>

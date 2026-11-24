@@ -43,7 +43,7 @@
         <section aria-labelledby="{{ $financeReportId }}-summary-title">
             <h4 id="{{ $financeReportId }}-summary-title" class="font-semibold">Gelir, gider ve net fark</h4>
             <p class="mt-2 text-sm text-slate-600 dark:text-slate-300" data-finance-cash-empty hidden>Bu dönemde aktif gelir veya gider kaydı yok.</p>
-            <div class="mt-2 overflow-x-auto" data-finance-cash>
+            <div class="medloby-table-scroll mt-2" role="region" aria-labelledby="{{ $financeReportId }}-summary-title" tabindex="0" data-finance-cash>
                 <table class="w-full text-left text-sm">
                     <thead><tr class="border-b border-slate-200 dark:border-slate-700">
                         <th scope="col" class="px-2 py-2">Para birimi</th><th scope="col" class="px-2 py-2">Gelir</th><th scope="col" class="px-2 py-2">Gider</th><th scope="col" class="px-2 py-2">Net fark</th><th scope="col" class="px-2 py-2">Hekime bağlanmamış gelir</th>
@@ -54,7 +54,7 @@
         </section>
         <section aria-labelledby="{{ $financeReportId }}-branch-title" data-finance-branches hidden>
             <h4 id="{{ $financeReportId }}-branch-title" class="font-semibold">Şube bazında toplamlar</h4>
-            <div class="mt-2 overflow-x-auto">
+            <div class="medloby-table-scroll mt-2" role="region" aria-labelledby="{{ $financeReportId }}-branch-title" tabindex="0">
                 <table class="w-full text-left text-sm">
                     <thead><tr class="border-b border-slate-200 dark:border-slate-700">
                         <th scope="col" class="px-2 py-2">Şube</th><th scope="col" class="px-2 py-2">Para birimi</th><th scope="col" class="px-2 py-2">Gelir</th><th scope="col" class="px-2 py-2">Gider</th><th scope="col" class="px-2 py-2">Net fark</th>
@@ -65,7 +65,7 @@
         </section>
         <section aria-labelledby="{{ $financeReportId }}-months-title" data-finance-months hidden>
             <h4 id="{{ $financeReportId }}-months-title" class="font-semibold">Aylara göre dağılım</h4>
-            <div class="mt-2 overflow-x-auto">
+            <div class="medloby-table-scroll mt-2" role="region" aria-labelledby="{{ $financeReportId }}-months-title" tabindex="0">
                 <table class="w-full text-left text-sm">
                     <thead><tr class="border-b border-slate-200 dark:border-slate-700">
                         <th scope="col" class="px-2 py-2">Ay</th><th scope="col" class="px-2 py-2">Para birimi</th><th scope="col" class="px-2 py-2">Gelir</th><th scope="col" class="px-2 py-2">Gider</th><th scope="col" class="px-2 py-2">Net fark</th>

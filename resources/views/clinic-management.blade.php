@@ -21,7 +21,7 @@
             <p class="mt-2 text-sm" data-management-performance></p>
             <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Kapasite, kayıtlı çalışma saatlerinden izin ve takvim engelleri çıkarılarak bulunur. Doluluk bu süredeki planlanan ve tamamlanan randevulardan hesaplanır. Gelmeme oranı tamamlanan ve gelinmeyen randevular üzerinden hesaplanır.</p>
             <p class="mt-2 text-sm" data-management-doctors-empty hidden>Bu dönemde aktif hekim görevi bulunmuyor.</p>
-            <div class="mt-2 overflow-x-auto" data-management-doctors-table>
+            <div class="medloby-table-scroll mt-2" role="region" aria-labelledby="management-performance-title" tabindex="0" data-management-doctors-table>
                 <table class="w-full text-left text-sm">
                     <thead><tr class="border-b border-slate-200 dark:border-slate-700">
                         <th scope="col" class="px-2 py-2">Şube ve hekim</th><th scope="col" class="px-2 py-2">Kapasite</th>

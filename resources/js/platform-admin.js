@@ -8,6 +8,7 @@ import { mountAdminPatients } from './platform-admin-patients';
 import { createWorkspaceApi } from './workspace-api';
 import { clinicPager } from './clinic-records';
 import { mountWorkspaceNotifications, platformNotificationTarget } from './workspace-notifications';
+import { mountWorkspaceNavigation } from './workspace-navigation';
 
 const number = new Intl.NumberFormat('tr-TR');
 const time = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
@@ -254,6 +255,42 @@ function mountDashboard(root, api, account, endSession) {
     const main = root.querySelector('main');
     const refresh = find('refresh');
     const results = find('dashboard-results');
+    const pages = new Map(Array.from(main.querySelectorAll('[data-admin-page]'), (page) => [page.dataset.adminPage, page]));
+    const pageLinks = root.querySelectorAll('[data-admin-page-link]');
+
+    function showPage(id) {
+        const active = pages.has(id) ? id : 'admin-overview';
+        for (const [name, page] of pages) {
+            page.hidden = name !== active;
+        }
+        for (const link of pageLinks) {
+            if (link.hash === '#' + active) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        }
+        const report = pages.get(active).querySelector(':scope > details');
+        if (report) {
+            report.open = true;
+        }
+    }
+
+    function followLocation() {
+        showPage(window.location.hash.slice(1));
+    }
+
+    for (const link of pageLinks) {
+        link.addEventListener('click', () => {
+            showPage(link.hash.slice(1));
+            if (link.hash === '#admin-overview') {
+                main.focus();
+            }
+        });
+    }
+    mountWorkspaceNavigation(root.querySelector('[data-mobile-navigation]'));
+    window.addEventListener('hashchange', followLocation);
+
     mountDetailsReport(find('analytics'), find('analytics-link'), () => api('/admin/analytics'), renderAnalytics, endSession);
     mountDetailsReport(find('operations'), find('operations-link'), () => api('/admin/operations'), renderOperations, endSession);
     mountAudit(find('audit'), find('audit-link'), api, endSession);
@@ -382,6 +419,7 @@ function mountDashboard(root, api, account, endSession) {
         }
     });
     main.focus();
+    followLocation();
     load();
     const target = /^#(basvuru|destek)\/([1-9]\d*)$/.exec(window.location.hash);
     if (target && Number.isSafeInteger(Number(target[2]))) {
@@ -389,6 +427,7 @@ function mountDashboard(root, api, account, endSession) {
     }
 
     return () => {
+        window.removeEventListener('hashchange', followLocation);
         for (const module of [review, clinics, contracts, treatments, patients, support, notifications]) {
             module.stop();
         }

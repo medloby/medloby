@@ -1,4 +1,4 @@
-<section id="patient-journey" class="mt-5 max-w-3xl" aria-labelledby="page-title" hidden>
+<section id="patient-journey" class="mt-5 min-w-0 max-w-5xl" aria-labelledby="page-title" hidden>
     <fieldset class="grid min-w-0 gap-4" data-journey-content>
         <div class="flex flex-wrap items-end justify-between gap-3">
             <label class="offer-field w-full max-w-xs">
@@ -21,7 +21,7 @@
         </nav>
     </fieldset>
     <template data-journey-event>
-        <li class="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <li class="medloby-surface flex flex-wrap items-start justify-between gap-3 p-4">
             <div class="grid min-w-0 gap-1 break-words">
                 <h2 class="font-semibold" data-journey-label></h2>
                 <p class="text-sm" data-journey-title hidden></p>

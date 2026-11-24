@@ -1,0 +1,359 @@
+@layer components {
+    .medloby-public {
+        min-height: 100vh;
+        background: var(--medloby-paper);
+        color: var(--medloby-ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .public-header {
+        border-bottom: 1px solid var(--medloby-line);
+    }
+
+    .public-header-inner {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 1.4rem;
+        min-height: 4.75rem;
+        padding-block: 0.65rem;
+    }
+
+    .public-nav {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.35rem clamp(0.8rem, 2.4vw, 2.2rem);
+        font-size: 0.9rem;
+        font-weight: 550;
+    }
+
+    .public-nav a,
+    .public-menu nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        text-underline-offset: 0.25em;
+    }
+
+    .public-nav a:hover,
+    .public-menu nav a:hover {
+        text-decoration: underline;
+    }
+
+    .public-menu {
+        display: none;
+    }
+
+    .public-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        align-items: center;
+        gap: clamp(2rem, 5vw, 4.5rem);
+        padding-block: clamp(2.5rem, 6vw, 5.5rem);
+    }
+
+    .public-title {
+        font-size: clamp(2.6rem, 5.2vw, 5.05rem);
+        font-weight: 650;
+        line-height: 1.04;
+        letter-spacing: -0.061em;
+        overflow-wrap: anywhere;
+    }
+
+    .public-title em {
+        color: var(--medloby-accent-text);
+        font-style: normal;
+    }
+
+    .public-intro {
+        max-width: 31rem;
+        color: var(--medloby-muted);
+        font-size: clamp(1rem, 1.6vw, 1.19rem);
+        line-height: 1.6;
+    }
+
+    .hero-image {
+        width: 100%;
+        aspect-ratio: 5 / 4;
+        height: auto;
+        object-fit: cover;
+        border-radius: 0.8rem;
+        background: var(--medloby-quiet);
+    }
+
+    .hero-search {
+        display: grid;
+        grid-template-columns: minmax(0, 1.21fr) minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 0.55rem;
+        border: 1px solid var(--medloby-line);
+        border-radius: 0.75rem;
+        background: var(--medloby-surface);
+        padding: 0.75rem;
+    }
+
+    .hero-search .offer-button {
+        gap: 0.5rem;
+    }
+
+    .hero-links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2rem;
+    }
+
+    .public-section {
+        padding-block: clamp(2rem, 4.2vw, 3.75rem);
+    }
+
+    .public-section-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.7rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .public-heading,
+    .public-section-heading h2 {
+        font-size: clamp(1.65rem, 3vw, 2.45rem);
+        line-height: 1.16;
+        font-weight: 650;
+        letter-spacing: -0.045em;
+    }
+
+    .public-band {
+        border-block-start: 1px solid var(--medloby-line);
+        background: var(--medloby-quiet);
+    }
+
+    .clinic-filters {
+        padding-block: 0.1rem;
+    }
+
+    #klinikler:has(.public-section > h2.sr-only):not(:target) {
+        background: var(--medloby-paper);
+    }
+
+    #klinikler:has(.public-section > h2.sr-only) .public-section {
+        padding-block: 0.5rem 1rem;
+    }
+
+    .clinic-filters > summary,
+    .public-faq > details > summary {
+        display: list-item;
+        padding: 0.75rem 0;
+        font-size: 0.95rem;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+    .clinic-filters > form {
+        margin-top: 0.8rem;
+    }
+
+    .clinic-result {
+        display: grid;
+        align-content: start;
+        gap: 0.45rem;
+        padding: 1.25rem;
+    }
+
+    .treatment-area {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        min-height: 6rem;
+        padding: 1.15rem clamp(0.9rem, 2vw, 1.5rem);
+        border: 1px solid var(--medloby-line);
+        border-radius: 0.65rem;
+        background: var(--medloby-surface);
+    }
+
+    .treatment-area:hover {
+        border-color: var(--medloby-accent-text);
+    }
+
+    .treatment-area strong {
+        display: block;
+        font-size: 1.2rem;
+        font-weight: 650;
+    }
+
+    .treatment-area strong + span {
+        display: block;
+        margin-top: 0.28rem;
+        color: var(--medloby-muted);
+        font-size: 0.875rem;
+    }
+
+    .treatment-arrow {
+        flex: none;
+        color: var(--medloby-accent-text);
+        font-size: 1.35rem;
+    }
+
+    .how-steps {
+        list-style: decimal-leading-zero inside;
+    }
+
+    .how-steps > li {
+        min-width: 0;
+        border-top: 1px solid var(--medloby-line);
+        padding-top: 0.9rem;
+    }
+
+    .how-steps > li::marker {
+        color: var(--medloby-accent-text);
+        font-weight: 650;
+    }
+
+    .how-steps h3 {
+        display: inline;
+        font-weight: 650;
+    }
+
+    .how-steps p {
+        margin-top: 0.45rem;
+        color: var(--medloby-muted);
+    }
+
+    .public-note {
+        padding: 0.85rem 1rem;
+        border-inline-start: 3px solid var(--medloby-accent-text);
+        background: var(--medloby-quiet);
+        color: var(--medloby-muted);
+        font-size: 0.875rem;
+    }
+
+    .public-clinics {
+        background: #184a40;
+        color: #f7f7f1;
+    }
+
+    .public-clinics p {
+        color: #e5eee7;
+    }
+
+    .public-clinics :focus-visible,
+    .workspace-topbar :focus-visible,
+    .admin-sidebar :focus-visible {
+        outline-color: #b5e3d1;
+    }
+
+    .public-clinic-list li {
+        border-bottom: 1px solid #ffffff44;
+        padding-block: 0.7rem;
+    }
+
+    .public-faq details {
+        border-bottom: 1px solid var(--medloby-line);
+    }
+
+    .public-faq details:first-child {
+        border-top: 1px solid var(--medloby-line);
+    }
+
+    .public-faq p {
+        padding-bottom: 0.8rem;
+        color: var(--medloby-muted);
+    }
+
+    .public-footer {
+        border-top: 1px solid var(--medloby-line);
+        background: var(--medloby-quiet);
+        color: var(--medloby-muted);
+        font-size: 0.875rem;
+    }
+
+    .clinic-profile-head {
+        border-bottom: 1px solid var(--medloby-line);
+        background: var(--medloby-quiet);
+    }
+
+    .clinic-profile-title {
+        max-width: 22ch;
+        font-weight: 650;
+        font-size: clamp(2.2rem, 5vw, 4.4rem);
+        line-height: 1.08;
+        letter-spacing: -0.055em;
+        overflow-wrap: anywhere;
+    }
+
+    .clinic-branch-card {
+        display: grid;
+        gap: 1.05rem;
+        min-width: 0;
+        padding: clamp(1rem, 3vw, 1.65rem);
+        scroll-margin-top: 1.25rem;
+    }
+
+    .clinic-branch-card:target {
+        border-color: var(--medloby-accent-text);
+    }
+
+    @media (max-width: 63.99rem) {
+        .hero-search {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+
+        .hero-search .offer-button {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (max-width: 47.99rem) {
+        .public-header-inner {
+            grid-template-columns: 1fr auto;
+            gap: 0.4rem;
+            min-height: 4rem;
+        }
+
+        .public-nav,
+        .public-header .public-account {
+            display: none;
+        }
+
+        .public-menu {
+            display: block;
+        }
+
+        .public-menu[open] {
+            display: contents;
+        }
+
+        .public-menu > summary {
+            list-style: none;
+        }
+
+        .public-menu > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .public-menu nav {
+            grid-column: 1 / -1;
+            display: grid;
+            border-top: 1px solid var(--medloby-line);
+        }
+
+        .public-hero {
+            grid-template-columns: minmax(0, 1fr);
+            padding-block: 2rem;
+            gap: 1.5rem;
+        }
+
+        .hero-image {
+            aspect-ratio: 16 / 9;
+        }
+    }
+
+    @media (max-width: 26rem) {
+        .hero-search {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}

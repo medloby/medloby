@@ -98,6 +98,11 @@ test('treatment and location searches match the same active branch and tolerate 
         ->assertDontSeeText($elsewhere->name)->assertDontSeeText($closed->name)->assertDontSeeText($inactive->name);
     $this->get(route('home', ['klinik' => 'ORNEK SAGLIK', 'konum' => 'istanbul', 'tedavi' => 'diş temizliği']))
         ->assertOk()->assertSee($detail.'#sube-'.$branch->id)->assertSee($detail.'#sube-'.$otherBranch->id);
+    $this->get(route('home', ['q' => 'dis temizligi', 'konum' => 'sisli']))
+        ->assertOk()->assertSee($detail.'#sube-'.$branch->id)
+        ->assertDontSee($detail.'#sube-'.$otherBranch->id)->assertDontSeeText($closed->name);
+    $this->get(route('home', ['q' => 'ornek saglik', 'konum' => 'bakirkoy']))
+        ->assertOk()->assertSee($detail.'#sube-'.$otherBranch->id)->assertDontSee($detail.'#sube-'.$branch->id);
     $this->get(route('home', ['tedavi' => '%']))->assertOk()->assertSeeText('Aramanıza uygun klinik bulunamadı.');
     $this->get($detail)->assertOk()->assertSee('id="sube-'.$branch->id.'"', false);
 });
@@ -142,6 +147,9 @@ test('the chosen clinic shows active branch details and links bookings to the bo
         ->assertSee(route('package-offers').'#randevu-al/'.$branch->id)
         ->assertDontSee(route('package-offers').'#randevu-al/'.$offline->id);
     $this->get(route('package-offers'))->assertOk()->assertDontSee('patient-booking-button');
+    $this->get(route('home', ['q' => $clinic->name]))
+        ->assertOk()->assertSee(route('package-offers').'#randevu-al/'.$branch->id)
+        ->assertDontSee(route('package-offers').'#randevu-al/'.$offline->id);
 });
 
 test('the clinic directory lists only currently assigned public doctors and their treatments at that branch', function () {
