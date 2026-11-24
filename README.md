@@ -13,6 +13,8 @@ Uygulama mimarisi, tamamlanan işler, eksikler ve geliştirme sırası proje yol
 
 Güncel modül kabulü, kod bulguları, test kanıtları ve yayını bekleten kararlar ana envanterde yer alır. [Tamamlama ve yayın raporu](MEDLOBY-TAMAMLAMA-ENVANTERI.md)
 
+Önceki ve yeni arayüzün tarayıcı, erişilebilirlik ve performans sonuçları frontend kabul kaydında yer alır. [Frontend kabulü](MEDLOBY-FRONTEND-UX-ACCEPTANCE.md)
+
 `main` dalındaki yazılım teslimi ve GitHub Actions kabulü, aynı commit’in CI çalışması üzerinden izlenir. Canlı yayın koşulları aşağıdaki listede tutulur. [Teslim kaydı](MEDLOBY-TAMAMLAMA-ENVANTERI.md#12-github-teslimi-ve-actions-kabulü) · [Medloby CI](https://github.com/medloby/medloby/actions/workflows/ci.yml?query=branch%3Amain)
 
 ## Kurulum gereksinimleri

@@ -19,6 +19,8 @@ Envanter, Git'in izlediği 539 dosyayı kapsadı. Depoda 179 uygulama dosyası, 
 - Klinik üyeliği için `0.2-draft` hazırlandı. Başvuru formu, geçerli ve yayımlanmış zorunlu sözleşme olduğunda açılır.
 - `npm audit` taramasında ve kilitli 133 PHP paket sürümü için GitHub Advisory Database taramasında eşleşen bildirim bulunmadı.
 
+Klinik aramasını öne alan ana sayfa ile hasta, klinik ve platform çalışma alanlarının yerel tasarım kabulü ayrı kayıtta tutuluyor. [Frontend UX kabulü](MEDLOBY-FRONTEND-UX-ACCEPTANCE.md)
+
 ## İlk sürüm için kalan sıra
 
 1. **Canlı ortamı belirle.** Alan adı, HTTPS, sunucu ve veritabanı seçiminin ardından yayın ayarları, özel dosya alanı ve veritabanı şeması deneme ortamında doğrulanır. [Yayın ortamı kontrolü](README.md#medloby-yayına-çıkmadan-önce)
