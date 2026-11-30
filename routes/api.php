@@ -144,6 +144,8 @@ Route::middleware(['auth:sanctum', \Illuminate\Auth\Middleware\EnsureEmailIsVeri
         Route::get('/dashboard', [AdminDashboardController::class, 'show']);
         Route::get('/analytics', [AdminDashboardController::class, 'analytics']);
         Route::get('/operations', [AdminDashboardController::class, 'operations']);
+        Route::get('/clinic-packages', [AdminDashboardController::class, 'clinicPackages']);
+        Route::get('/offers', [AdminDashboardController::class, 'offers']);
         Route::get('/audit', [AdminDashboardController::class, 'audit']);
         Route::put('/support-agents/{user}', AdminPlatformSupportRoleController::class)->whereNumber('user');
         Route::get('/patient-accounts', AdminPatientAccountController::class);

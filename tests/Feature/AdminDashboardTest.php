@@ -22,7 +22,7 @@ uses(RefreshDatabase::class);
 test('the public admin page only offers sign in and both private routes require a verified platform administrator', function () {
     $this->withoutVite()->get('/yonetim')->assertOk()->assertSee('Platform hesabı e-postası')
         ->assertDontSee('Dikkat gerektiren işlemler')->assertDontSee('data-admin-dashboard-results', false);
-    foreach (['dashboard', 'workspace', 'analytics', 'patient-accounts', 'operations', 'audit'] as $endpoint) {
+    foreach (['dashboard', 'workspace', 'analytics', 'patient-accounts', 'operations', 'audit', 'clinic-packages', 'offers'] as $endpoint) {
         $this->getJson('/api/admin/'.$endpoint)->assertUnauthorized();
     }
 
@@ -35,7 +35,7 @@ test('the public admin page only offers sign in and both private routes require 
     $unverifiedAdmin = User::factory()->unverified()->create(['is_admin' => true]);
     foreach ([$patient, $staff, $unverifiedAdmin] as $account) {
         $this->actingAs($account, 'sanctum');
-        foreach (['dashboard', 'workspace', 'analytics', 'patient-accounts', 'operations', 'audit'] as $endpoint) {
+        foreach (['dashboard', 'workspace', 'analytics', 'patient-accounts', 'operations', 'audit', 'clinic-packages', 'offers'] as $endpoint) {
             $this->getJson('/api/admin/'.$endpoint)->assertForbidden();
         }
     }
@@ -43,7 +43,50 @@ test('the public admin page only offers sign in and both private routes require 
     $admin = User::factory()->create(['is_admin' => true]);
     $this->actingAs($admin, 'sanctum')->getJson('/api/admin/workspace')
         ->assertOk()->assertHeader('Cache-Control', 'no-store, private')
-        ->assertSee('Klinik başvuruları')->assertSee('Üyelik sözleşmeleri')->assertSee('Destek talepleri');
+        ->assertSee('Klinik başvuruları')->assertSee('Üyelik sözleşmeleri')->assertSee('Destek talepleri')
+        ->assertSee('Klinik paketleri')->assertSee('Teklif listesi');
+});
+
+test('administrators can page through clinic packages and filter offers without receiving patient details', function () {
+    $clinic = Business::factory()->create(['type' => 'clinic']);
+    $branch = Branch::factory()->for($clinic)->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $patient = User::factory()->create();
+    $profile = $patient->patientProfile()->create(['first_name' => 'Özel', 'last_name' => 'Hasta']);
+    $conversation = $profile->conversations()->create(['business_id' => $clinic->id, 'branch_id' => $branch->id]);
+
+    foreach (range(1, 26) as $index) {
+        $clinic->treatmentPackages()->create([
+            'name' => 'Klinik paketi '.$index, 'slug' => 'package-'.$index,
+            'is_active' => $index > 1, 'description' => 'Paket açıklaması',
+        ]);
+    }
+
+    $offer = $conversation->offers()->create([
+        'business_id' => $clinic->id, 'branch_id' => $branch->id, 'patient_profile_id' => $profile->id,
+        'created_by' => $admin->id, 'title' => 'Tedavi teklifi', 'status' => 'accepted', 'amount' => '450.00',
+        'description' => 'Özel teklif açıklaması',
+    ]);
+
+    $this->actingAs($admin, 'sanctum')->getJson('/api/admin/clinic-packages?page=2')
+        ->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+        ->assertJsonPath('data.total', 26)
+        ->assertJsonPath('data.data.0.title', 'Klinik paketi 1')
+        ->assertJsonPath('data.data.0.clinic', $clinic->name)
+        ->assertJsonPath('data.data.0.status', 'inactive')
+        ->assertJsonMissingPath('data.data.0.description');
+    $this->getJson('/api/admin/clinic-packages?status=active')->assertOk()->assertJsonPath('data.total', 25);
+
+    $this->getJson('/api/admin/offers?status=accepted')
+        ->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+        ->assertJsonPath('data.data.0.id', $offer->id)
+        ->assertJsonPath('data.data.0.branch', $branch->name)
+        ->assertJsonPath('data.data.0.amount', '450.00')
+        ->assertJsonPath('data.data.0.valid_until', null)
+        ->assertJsonMissingPath('data.data.0.patient_profile_id')
+        ->assertJsonMissingPath('data.data.0.description');
+    $this->getJson('/api/admin/offers?status=pending')->assertOk()->assertJsonCount(0, 'data.data');
+    $this->getJson('/api/admin/offers?status=invalid')->assertUnprocessable()->assertJsonValidationErrors('status');
 });
 
 test('platform operations are presented only in the admin workspace', function () {

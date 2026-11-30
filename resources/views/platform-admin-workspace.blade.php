@@ -24,6 +24,8 @@
             ] as $action => $label)
                 <button type="button" data-admin-action="{{ $action }}">{{ $label }}</button>
             @endforeach
+            <a href="#admin-clinic-packages" data-admin-page-link data-admin-clinic-packages-link>Klinik paketleri</a>
+            <a href="#admin-offers" data-admin-page-link data-admin-offers-link>Teklif listesi</a>
             <p class="admin-navigation-title">Analitik ve denetim</p>
             <a href="#admin-analytics" data-admin-page-link data-admin-analytics-link>İşlem analitiği</a>
             <a href="#admin-audit" data-admin-page-link data-admin-audit-link>İşlem geçmişi</a>
@@ -139,6 +141,14 @@
                     </div>
                 </div>
             </div>
+            @foreach ([
+                'clinic-packages' => ['Klinik paketleri', ['active' => 'Aktif', 'inactive' => 'Pasif']],
+                'offers' => ['Teklif listesi', ['pending' => 'Yanıt bekliyor', 'accepted' => 'Kabul edildi', 'rejected' => 'Reddedildi', 'expired' => 'Süresi doldu']],
+            ] as $panel => [$title, $statuses])
+                <div class="grid min-w-0 gap-4" data-admin-page="admin-{{ $panel }}" hidden>
+                    @include('platform-admin-record-list')
+                </div>
+            @endforeach
             @foreach (['analytics', 'operations', 'audit'] as $panel)
                 <div class="grid min-w-0 gap-4" data-admin-page="admin-{{ $panel }}" hidden>
                     @include('platform-admin-'.$panel)

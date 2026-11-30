@@ -193,6 +193,60 @@ function mountAudit(panel, link, api, endSession) {
     });
 }
 
+function mountRecordList(panel, link, endpoint, api, endSession) {
+    const filter = panel.querySelector('[data-record-status]');
+    const rows = panel.querySelector('[data-record-rows]');
+    const pager = panel.querySelector('[data-record-pages]');
+    const labels = new Map(Array.from(filter.options, (option) => [option.value, option.textContent]));
+    const isPackageList = endpoint === 'clinic-packages';
+    let page = 1;
+
+    const load = mountDetailsReport(panel, link, () => {
+        const query = new URLSearchParams({ page });
+        if (filter.value) {
+            query.set('status', filter.value);
+        }
+        return api('/admin/' + endpoint + '?' + query);
+    }, (_, result) => {
+        rows.replaceChildren(...result.data.map((record) => {
+            const item = textElement('li', '', 'grid gap-1 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800');
+            const location = [record.clinic, record.branch].filter(Boolean).join(' / ');
+            const amount = record.amount === null
+                ? 'Fiyat belirtilmedi'
+                : number.format(Number(record.amount)) + ' ' + record.currency;
+            const deadline = record.valid_until
+                ? (isPackageList ? dateLabel(record.valid_until) : time.format(new Date(record.valid_until)))
+                : null;
+            const details = [location, labels.get(record.status) ?? record.status, amount];
+            if (isPackageList) {
+                details.push(record.offer_enabled ? 'Teklife açık' : 'Teklife kapalı');
+            }
+            if (deadline) {
+                details.push('Son geçerlilik ' + deadline);
+            }
+            item.append(
+                textElement('strong', '#' + record.id + ' · ' + record.title, 'break-words'),
+                textElement('span', details.filter(Boolean).join(' · '), 'break-words text-slate-700 dark:text-slate-300'),
+            );
+            return item;
+        }));
+        if (!result.data.length) {
+            rows.append(textElement('li', 'Kayıt bulunamadı.', 'text-sm'));
+        }
+        clinicPager(pager, result, (next) => {
+            page = next;
+            load();
+        });
+    }, endSession);
+
+    filter.addEventListener('change', () => {
+        page = 1;
+        rows.replaceChildren();
+        clinicPager(pager, null);
+        load();
+    });
+}
+
 function bindWorkspaceLogout(button, message, api, endSession) {
     button.addEventListener('click', async () => {
         button.disabled = true;
@@ -294,6 +348,9 @@ function mountDashboard(root, api, account, endSession) {
     mountDetailsReport(find('analytics'), find('analytics-link'), () => api('/admin/analytics'), renderAnalytics, endSession);
     mountDetailsReport(find('operations'), find('operations-link'), () => api('/admin/operations'), renderOperations, endSession);
     mountAudit(find('audit'), find('audit-link'), api, endSession);
+    for (const endpoint of ['clinic-packages', 'offers']) {
+        mountRecordList(find(endpoint), find(endpoint + '-link'), endpoint, api, endSession);
+    }
 
     function openTarget({ section, id }) {
         if (section === 'basvuru') {

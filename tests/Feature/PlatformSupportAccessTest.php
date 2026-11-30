@@ -45,7 +45,7 @@ test('assigned support uses the existing platform workspace with only assigned r
     $this->postJson($queue.'/'.$unassigned->id.'/messages', ['body' => 'İzinsiz yanıt'])->assertNotFound();
     $this->putJson($queue.'/'.$assigned->id.'/status', ['status' => 'closed'])->assertForbidden();
     $this->putJson($queue.'/'.$assigned->id.'/assignment', ['assigned_to_user_id' => null, 'assignment_id' => null])->assertForbidden();
-    foreach (['dashboard', 'operations', 'patient-accounts', 'audit'] as $path) {
+    foreach (['dashboard', 'operations', 'patient-accounts', 'audit', 'clinic-packages', 'offers'] as $path) {
         $this->getJson('/api/admin/'.$path)->assertForbidden();
     }
     $this->putJson($grant, ['active' => false])->assertForbidden();
