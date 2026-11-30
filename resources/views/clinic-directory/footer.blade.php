@@ -1,15 +1,27 @@
 <footer class="public-footer">
-    <div class="medloby-container grid gap-7 py-9">
-        <div class="grid gap-7 md:grid-cols-[minmax(11rem,0.75fr)_2fr]">
-            <div class="grid content-start gap-3">
+    <div class="medloby-container">
+        <div class="public-footer-grid">
+            <div>
                 <x-medloby-brand />
-                <a href="{{ route('package-offers') }}#gorusmeler" class="medloby-link w-fit">Yardım ve destek</a>
+                <p>Klinikleri, tedavileri ve randevu seçeneklerini keşfedin.</p>
             </div>
+
+            <nav aria-labelledby="footer-visit-title">
+                <h2 id="footer-visit-title">Medloby</h2>
+                <ul>
+                    <li><a href="{{ route('home') }}#klinik-ara">Klinik ara</a></li>
+                    <li><a href="{{ route('home') }}#tedavi-alanlari">Tedavi alanları</a></li>
+                    <li><a href="{{ route('package-offers') }}#katalog">Tedavi paketleri</a></li>
+                    <li><a href="{{ route('package-offers') }}#clinic-registration">Klinik başvurusu</a></li>
+                    <li><a href="{{ route('package-offers') }}#gorusmeler">Yardım ve destek</a></li>
+                </ul>
+            </nav>
+
             <nav id="politikalar" aria-labelledby="policies-title">
-                <h2 id="policies-title" class="mb-3 font-semibold">Politikalar</h2>
-                <ul class="grid gap-x-5 sm:grid-cols-2 lg:grid-cols-3">
+                <h2 id="policies-title">Politikalar</h2>
+                <ul class="public-policy-list">
                     @foreach (config('medloby.policy_pages') as $policy => $title)
-                        <li><a class="medloby-link inline-flex min-h-9 items-center" href="{{ route('policies.show', $policy) }}">{{ $title }}</a></li>
+                        <li><a href="{{ route('policies.show', $policy) }}">{{ $title }}</a></li>
                     @endforeach
                 </ul>
             </nav>

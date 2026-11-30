@@ -3,7 +3,7 @@
 test('the application returns a successful response', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSeeText('İhtiyacınıza uygun')
+        ->assertSeeText('Tedaviniz için klinik bulun')
         ->assertSee('name="q"', false)
         ->assertSeeText('Klinik veya tedavi')
         ->assertSee(route('package-offers').'#katalog')

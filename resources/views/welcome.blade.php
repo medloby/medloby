@@ -4,99 +4,96 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="Medloby’de klinik, konum ve tedavi arayın. Kliniklerin şubelerini, hekimlerini ve randevu seçeneklerini inceleyin.">
-        <title>Medloby | Klinik rehberi ve randevu</title>
+        <title>{{ $clinics === null ? 'Medloby | Klinik rehberi ve randevu' : 'Klinik araması | Medloby' }}</title>
         <link rel="canonical" href="{{ app(\App\Services\PublicWebsite::class)->url('home') }}">
         @fonts
-        @vite('resources/css/app.css')
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="medloby-public">
+    <body class="directory-ui">
         <a href="#icerik" class="medloby-skip">İçeriğe geç</a>
         <x-public-header :home="true" />
 
         <main id="icerik" tabindex="-1">
-            <section id="klinik-ara" class="medloby-container public-hero" aria-labelledby="welcome-title" tabindex="-1">
-                <div class="min-w-0">
-                    <h1 id="welcome-title" class="public-title">İhtiyacınıza uygun<br class="hidden lg:block"> <em>kliniği bulun.</em></h1>
-                    <p class="public-intro mt-5">Diş tedavileri ve saç ekimi için klinikleri araştırın. Şubeleri, hekimleri ve randevu seçeneklerini inceleyin.</p>
-                    <form action="{{ route('home') }}#klinikler" method="get" role="search" aria-label="Klinik ve tedavi arama" class="hero-search mt-7">
-                        <label class="offer-field">
-                            Klinik veya tedavi
-                            <input name="q" type="search" class="offer-control" maxlength="100" value="{{ $query }}" placeholder="Örn. diş temizliği" @error('q') aria-invalid="true" aria-describedby="clinic-search-error" @enderror>
-                        </label>
-                        <label class="offer-field">
-                            İl veya ilçe
-                            <input name="konum" type="search" class="offer-control" maxlength="100" value="{{ $location }}" placeholder="Örn. Kadıköy" @error('konum') aria-invalid="true" aria-describedby="clinic-search-error" @enderror>
-                        </label>
-                        <button type="submit" class="offer-button">Klinik ara <span aria-hidden="true">→</span></button>
-                    </form>
-                    <ul class="hero-links mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-                        <li><a href="{{ route('home', ['q' => '']) }}#klinikler" class="medloby-link">Tüm klinikleri gör</a></li>
-                        <li><a href="{{ route('package-offers') }}#katalog" class="medloby-link">Tedavi paketleri</a></li>
-                    </ul>
+            <section id="klinik-ara" @class(['public-hero', 'public-hero--results' => $clinics !== null]) aria-labelledby="welcome-title" tabindex="-1">
+                <div class="medloby-container public-hero-inner">
+                    <div class="public-hero-content">
+                        @if ($clinics === null)
+                            <h1 id="welcome-title" class="public-title">Tedaviniz için klinik bulun</h1>
+                            <p class="public-intro">Diş tedavisi ve saç ekimi için klinikleri araştırın. Şubeleri, hekimleri ve randevu seçeneklerini inceleyin.</p>
+                        @else
+                            <h1 id="welcome-title" class="public-title">Klinik araması</h1>
+                        @endif
+
+                        <form action="{{ route('home') }}#klinikler" method="get" role="search" aria-label="Klinik ve tedavi arama" class="hero-search">
+                            @if ($name !== '')
+                                <input type="hidden" name="klinik" value="{{ $name }}">
+                            @endif
+                            @if ($treatment !== '')
+                                <input type="hidden" name="tedavi" value="{{ $treatment }}">
+                            @endif
+                            <x-directory.input id="clinic-query" name="q" type="search" label="Klinik veya tedavi" maxlength="100"
+                                :value="$query" placeholder="Örn. diş temizliği" :error="$errors->first('q')" />
+                            <x-directory.input id="clinic-location" name="konum" type="search" label="İl veya ilçe" maxlength="100"
+                                :value="$location" placeholder="Örn. Kadıköy" :error="$errors->first('konum')" />
+                            <x-directory.button type="submit">
+                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                                    <circle cx="10.5" cy="10.5" r="6.5" />
+                                    <path d="m16 16 4 4" />
+                                </svg>
+                                Klinik ara
+                            </x-directory.button>
+                        </form>
+
+                        @if ($clinics === null)
+                            <div id="klinikler" class="hero-search-options">
+                                @include('clinic-directory.filters')
+                                <a class="public-link" href="{{ route('home', ['q' => '']) }}#klinikler">Tüm klinikleri gör</a>
+                            </div>
+                        @endif
+                    </div>
+
+                    @if ($clinics === null)
+                        @include('clinic-directory.treatment-areas', ['featured' => true])
+                    @endif
                 </div>
-                <img src="{{ asset('images/medloby-clinic-guide.webp') }}"
-                     srcset="{{ asset('images/medloby-clinic-guide-small.webp') }} 640w, {{ asset('images/medloby-clinic-guide.webp') }} 1120w"
-                     sizes="(max-width: 767px) 92vw, (max-width: 1280px) 45vw, 550px"
-                     alt="Diş hekimliğini anlatan temsili bir eğitim modeli ve muayene aynası" width="1120" height="840" fetchpriority="high"
-                     class="hero-image">
             </section>
 
-            @include('clinic-directory.search')
+            @if ($clinics !== null)
+                @include('clinic-directory.search')
+                @include('clinic-directory.treatment-areas', ['featured' => false])
+            @endif
 
-            <section id="tedavi-alanlari" class="public-band" aria-labelledby="treatment-areas-title">
+            <section id="nasil-calisir" class="public-band" aria-labelledby="how-title">
                 <div class="medloby-container public-section">
-                    <div class="public-section-heading">
-                        <h2 id="treatment-areas-title">Tedavi alanları</h2>
-                        <a class="medloby-link" href="{{ route('package-offers') }}#katalog">Paket kataloğu <span aria-hidden="true">↗</span></a>
-                    </div>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <a href="{{ route('home', ['tedavi' => 'Diş']) }}#klinikler" class="treatment-area">
-                            <span><strong>Diş tedavileri</strong><span>Diş sağlığı alanında klinik ara</span></span>
-                            <span class="treatment-arrow" aria-hidden="true">→</span>
-                        </a>
-                        <a href="{{ route('home', ['tedavi' => 'Saç ekimi']) }}#klinikler" class="treatment-area">
-                            <span><strong>Saç ekimi</strong><span>Saç ekimi alanında klinik ara</span></span>
-                            <span class="treatment-arrow" aria-hidden="true">→</span>
-                        </a>
-                    </div>
+                    <h2 id="how-title" class="public-heading">Medloby nasıl çalışır?</h2>
+                    <ol class="how-steps">
+                        <li><h3>Klinik veya tedavi ara</h3><p>Konuma ve tedaviye göre arayın. Kliniklerin şubelerini ve hekimlerini inceleyin.</p></li>
+                        <li><h3>Seçenekleri değerlendir</h3><p>Randevuya açık bir şube seçin veya bir tedavi paketi için klinikle görüşün.</p></li>
+                        <li><h3>Sürecini takip et</h3><p>Görüşmelerinizi, tekliflerinizi ve randevularınızı hesabınızda görün.</p></li>
+                    </ol>
+                    <p class="public-note">Medloby, hastalar ile klinikleri buluşturan bir yazılım platformudur. Sağlık hizmeti ve tıbbi kararlar ilgili sağlık kuruluşunun sorumluluğundadır.</p>
                 </div>
             </section>
 
-            <section id="nasil-calisir" class="medloby-container public-section" aria-labelledby="how-title">
-                <h2 id="how-title" class="public-heading">Medloby nasıl çalışır?</h2>
-                <ol class="how-steps mt-7 grid gap-5 sm:grid-cols-3">
-                    <li><h3>Klinik veya tedavi ara</h3><p>Konuma ve tedaviye göre arayın. Kliniklerin şubelerini ve hekimlerini inceleyin.</p></li>
-                    <li><h3>Seçenekleri değerlendir</h3><p>Randevuya açık bir şube seçin veya ilgili tedavi paketi için klinikle görüşme başlatın.</p></li>
-                    <li><h3>Sürecini takip et</h3><p>Görüşmelerinizi, tekliflerinizi ve randevu durumunuzu hesabınızda görün.</p></li>
-                </ol>
-                <p class="public-note mt-7">Medloby, hastalar ile klinikleri buluşturan bir yazılım platformudur. Sağlık hizmeti ve tıbbi kararlar ilgili sağlık kuruluşunun sorumluluğundadır.</p>
-            </section>
-
-            <section id="klinikler-icin" class="public-clinics" aria-labelledby="clinics-for-title">
-                <div class="medloby-container public-section grid gap-7 md:grid-cols-[1fr_1.1fr] md:gap-14">
+            <section id="klinikler-icin" class="medloby-container public-section" aria-labelledby="clinics-for-title" tabindex="-1">
+                <div class="public-clinics">
                     <div>
                         <h2 id="clinics-for-title" class="public-heading">Klinikler için Medloby</h2>
-                        <p class="mt-3 max-w-md">Şubelerinizin günlük işlerini kliniğinizin çalışma alanında yürütün. Başvurunuz onaylandığında giriş bilgileri e-postayla iletilir.</p>
-                        <a class="offer-button offer-button-secondary mt-5" href="{{ route('package-offers') }}#clinic-registration">Klinik başvurusu yap <span aria-hidden="true">→</span></a>
+                        <p>Şubelerinizi, randevularınızı, hasta görüşmelerinizi ve finansal kayıtlarınızı klinik hesabınızdan yönetin.</p>
                     </div>
-                    <ul class="public-clinic-list">
-                        <li>Randevular ve klinik takvimi</li>
-                        <li>Hasta adayları, görüşmeler ve teklifler</li>
-                        <li>Çok şubeli yönetim ve personel yetkileri</li>
-                        <li>Finansal kayıtlar ve raporlar</li>
-                    </ul>
+                    <x-directory.button :href="route('package-offers').'#clinic-registration'">Klinik başvurusu yap</x-directory.button>
                 </div>
             </section>
 
-            <section class="medloby-container public-section grid gap-5 md:grid-cols-[0.75fr_1.25fr] md:gap-12" aria-labelledby="faq-title">
+            <section class="medloby-container public-section public-faq-section" aria-labelledby="faq-title">
                 <h2 id="faq-title" class="public-heading">Sık sorulan sorular</h2>
                 <div class="public-faq">
                     @foreach ([
-                        'Klinikle nasıl iletişime geçerim?' => 'Klinik profilinde yayınlanan iletişim bilgilerini kullanabilir veya açık bir tedavi paketi üzerinden hesabınızla görüşme başlatabilirsiniz.',
-                        'Nasıl randevu alırım?' => 'Klinik profilinden çevrimiçi randevuya açık bir şube seçin. Hasta hesabınızla giriş yaparak tedaviyi, hekimi ve uygun saati belirleyin.',
-                        'Randevumu nereden takip ederim?' => 'Hasta hesabınıza giriş yapın ve Randevularım bölümünü açın. Yaklaşan randevularınızı ve geçmiş kayıtlarınızı burada görebilirsiniz.',
-                        'Kliniğim için nasıl başvururum?' => 'Klinik başvurusunu doldurun. Başvurunun ardından inceleme sonucunu e-posta üzerinden takip edin.',
-                        'Medloby üzerinden ödeme yapılıyor mu?' => 'Çevrimiçi ödeme alınmıyor. Ödeme koşullarını sağlık hizmetini sunan klinikle görüşebilirsiniz.',
+                        'Klinikle nasıl iletişime geçerim?' => 'Klinik profilindeki yayınlanan iletişim bilgilerini kullanabilir veya uygun bir tedavi paketi üzerinden görüşme başlatabilirsiniz.',
+                        'Nasıl randevu alırım?' => 'Çevrimiçi randevuya açık bir şube seçin. Hasta hesabınızla giriş yaparak tedavi, hekim ve uygun saati belirleyin.',
+                        'Randevumu nereden takip ederim?' => 'Hasta hesabınıza giriş yapın ve Randevularım bölümünü açın. Yaklaşan ve geçmiş randevular burada görünür.',
+                        'Kliniğim için nasıl başvururum?' => 'Klinik başvurusunu doldurun. Başvurunuz incelemeye alınır ve sonucu e-postayla bildirilir.',
+                        'Medloby üzerinden ödeme yapılıyor mu?' => 'Ödeme koşullarını sağlık hizmetini sunan klinikle görüşebilirsiniz. Medloby çevrimiçi ödeme almıyor.',
                     ] as $question => $answer)
                         <details>
                             <summary>{{ $question }}</summary>

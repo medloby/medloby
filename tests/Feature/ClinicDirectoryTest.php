@@ -118,9 +118,17 @@ test('treatment and location filters stay in clinic search pagination', function
     }
 
     $this->get(route('home', ['konum' => 'izmir', 'tedavi' => 'muayene']))->assertOk()->assertSeeText('Sağlık Merkezi 09')
-        ->assertDontSeeText('Sağlık Merkezi 10')->assertSee('konum=izmir&amp;tedavi=muayene&amp;klinik_sayfa=2#klinikler', false);
-    $this->get(route('home', ['konum' => 'izmir', 'tedavi' => 'muayene', 'klinik_sayfa' => 2]))
-        ->assertOk()->assertSeeText('Sağlık Merkezi 10')->assertDontSeeText('Sağlık Merkezi 09');
+        ->assertDontSeeText('Sağlık Merkezi 10')->assertSee('konum=izmir&amp;tedavi=muayene&amp;klinik_sayfa=2#klinikler', false)
+        ->assertSee('aria-label="Klinik arama sayfaları"', false)->assertSeeText('Sonraki sayfa');
+    $lastPage = route('home', ['konum' => 'izmir', 'tedavi' => 'muayene', 'klinik_sayfa' => 2]);
+    $this->get($lastPage)->assertOk()->assertSeeText('Sağlık Merkezi 10')->assertDontSeeText('Sağlık Merkezi 09')
+        ->assertSeeText('Önceki sayfa')->assertSee('aria-label="Sayfa 1"', false)
+        ->assertSee('aria-current="page"><span class="sr-only">Sayfa </span>2', false);
+
+    $this->get(route('home', ['konum' => 'izmir', 'tedavi' => 'muayene', 'klinik_sayfa' => 3]))
+        ->assertRedirect($lastPage.'#klinikler');
+    $this->get(route('home', ['konum' => 'başka konum', 'klinik_sayfa' => 2]))
+        ->assertRedirect(route('home', ['konum' => 'başka konum', 'klinik_sayfa' => 1]).'#klinikler');
 });
 
 test('the chosen clinic shows active branch details and links bookings to the bookable branch only', function () {

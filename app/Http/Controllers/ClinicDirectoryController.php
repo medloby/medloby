@@ -13,6 +13,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -23,7 +24,7 @@ class ClinicDirectoryController extends Controller
         'Ö' => 'o', 'ö' => 'o', 'Ş' => 's', 'ş' => 's', 'Ü' => 'u', 'ü' => 'u',
     ];
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -47,6 +48,10 @@ class ClinicDirectoryController extends Controller
                     ->orderBy('city')->orderBy('district')->orderBy('name')->orderBy('id')->select('id', 'business_id', 'name', 'city', 'district')])
                 ->orderBy('name')->orderBy('id')->paginate(9, ['id', 'name', 'slug'], 'klinik_sayfa')
                 ->appends($filters)->fragment('klinikler');
+
+            if ($clinics->currentPage() > $clinics->lastPage()) {
+                return redirect()->to($clinics->url($clinics->lastPage()));
+            }
 
             $branchIds = $clinics->getCollection()->flatMap(fn (Business $clinic): array => $clinic->branches->modelKeys());
             if ($branchIds->isNotEmpty()) {
