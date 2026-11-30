@@ -94,3 +94,20 @@ Instrument Sans, projede zaten bulunan SIL OFL 1.1 lisanslı yazı tipidir. Tail
 ## Yayın kararı
 
 Yerel arayüz ve test kabulü tamamlandı. Çalıştırılan akışlarda açık kalan ürün hatası saptanmadı. Canlı yayın için resmî marka işareti, gerçek klinik ve hekim kayıtları, katalog içeriği ve hukuk/KVKK onayı bekliyor. Yayın altyapısı ve gerçek SMTP teslimatı ana kabul envanterinde izleniyor. **Hostinger ve Clinic AI Premium ertelendi.** [Üretim kabulü](MEDLOBY-TAMAMLAMA-ENVANTERI.md)
+
+## 30 Kasım 2026 yerel klinik rehberi kabulü
+
+**GitHub `main`** `541056cc2d99e9f57590a3ab5c92fde7ba4d917c` ve CI #100 başarılı. **Yerel arayüz teslimi** `88da23b`, `4adba3c` ve `b5295d1` kod ve kabul kayıtlarını içeriyor. Bu sürümün GitHub gönderimi ve aynı commit için Actions kabulü bekliyor. [GitHub Actions #100](https://github.com/medloby/medloby/actions/runs/45351841206)
+
+- Ana sayfada diş ve saç ekimi bağlantıları, arama ve filtreler aynı bölümde görünür. Kategori görselleri yerel WebP dosyaları olarak sunulur.
+- Klinik araması ve profili mevcut şube, hekim ve randevu verilerine bağlı. Geçersiz sonuç sayfaları filtreleri koruyarak son geçerli sayfayı açar. Sayfalama düğmeleri ve ekran okuyucu etiketleri Türkçe.
+- Mobil menü bağlantı seçilince, `Esc` ile veya klavye odağı menünün dışına çıkınca kapanır. Dokunma alanları ve %200 metin boyutunda sütun yerleşimi doğrulandı.
+
+| Denetim | Sonuç |
+| --- | --- |
+| SQLite | 1.157 başarılı test, 7.273 doğrulama. Üç PostgreSQL yedekleme testi SQLite koşusunda atlandı. |
+| PostgreSQL 17.12 | 1.160 başarılı test, 7.296 doğrulama. Üç yedekleme senaryosu çalıştı. |
+| Derleme ve tarayıcı | Vite, dört Node testi, 15 otomatik erişilebilirlik taraması, klavye ve Türkçe sayfalama regresyonları geçti. |
+| Paket ve gizli anahtar denetimi | npm ve Gitleaks taranan kaynakta bulgu vermedi. Packagist denetim isteği yerel ağda 403 döndürdü. Alternatif GitHub Advisory Database taramasında kilitli 133 Composer sürümü için eşleşme bulunmadı. |
+
+Sunucuda çalışma, gerçek cihaz ve ekran okuyucu denemesi, ilk canlı klinik ve hasta provası ile yayın onayları bekliyor. [Yayın kabulü](MEDLOBY-TAMAMLAMA-ENVANTERI.md#13-toplu-yayın-hazırlığı-ve-kabul)

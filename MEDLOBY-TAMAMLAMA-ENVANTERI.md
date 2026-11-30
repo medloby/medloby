@@ -393,4 +393,6 @@ Composer ve npm denetimleri ayrı GitHub Actions adımlarında izleniyor. 98 num
 | Hukuk ve işletmeci bilgileri | Resmî bilgiler, KVKK kanalları, veri işleme ve saklama, yayımlanacak sözleşmeler, klinik ve içerik onayı. |
 | Yönetici ve yayın kararları | MFA ve hesap geçişi, genişletilmiş rol matrisi, izleme sahipliği ve seçilirse arama konsolu veya ölçüm ayarları. |
 
-Canlı kabul `PRODUCTION_ACCEPTANCE_PENDING`. GitHub Actions #99, önceki GitHub teslim sürümü `5258e5a` için başarılı. Bu toplu çalışmanın uygulama değişiklikleri ve kanıtları yerel olarak doğrulandı. [GitHub Actions](https://github.com/medloby/medloby/actions/runs/45278960253)
+Canlı kabul `PRODUCTION_ACCEPTANCE_PENDING`. Bu toplu yayın hazırlığı GitHub `main` üzerindeki `541056cc2d99e9f57590a3ab5c92fde7ba4d917c` commit’inde yer alıyor. GitHub Actions #100’de SQLite, PostgreSQL, Vite, Node, bağımlılık denetimleri ve gizli anahtar taraması başarılı. [GitHub Actions #100](https://github.com/medloby/medloby/actions/runs/45351841206)
+
+30 Kasım 2026’da GitHub `main` ve yerel `work` karşılaştırıldı. Arayüz güncellemeleri ve güncel testler ayrı kabul kaydında izleniyor. [30 Kasım frontend kabulü](MEDLOBY-FRONTEND-UX-ACCEPTANCE.md#30-kasım-2026-yerel-klinik-rehberi-kabulü)
